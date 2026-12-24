@@ -9,10 +9,10 @@ interface LiquidGlassCardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const accentGlow = {
-  blue: 'rgba(79,140,255,0.22)',
+  blue: 'rgba(168,188,183,0.22)',
   green: 'rgba(99,207,166,0.10)',
-  gold: 'rgba(243,231,208,0.14)',
-  neutral: 'rgba(79,140,255,0.10)',
+  gold: 'rgba(244,240,232,0.14)',
+  neutral: 'rgba(168,188,183,0.10)',
 };
 
 export default function LiquidGlassCard({
@@ -32,9 +32,9 @@ export default function LiquidGlassCard({
         position: 'relative',
         overflow: 'hidden',
         borderRadius: 30,
-        background: 'linear-gradient(145deg, rgba(8,24,44,0.56), rgba(5,16,31,0.38) 48%, rgba(10,29,51,0.46))',
-        border: '1px solid rgba(243,231,208,0.12)',
-        boxShadow: `0 34px 110px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(243,231,208,0.065), 0 0 82px ${accentGlow[accent]}`,
+        background: 'linear-gradient(145deg, rgba(65,42,51,0.56), rgba(42,27,33,0.38) 48%, rgba(68,46,54,0.46))',
+        border: '1px solid rgba(244,240,232,0.12)',
+        boxShadow: `0 34px 110px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(244,240,232,0.065), 0 0 82px ${accentGlow[accent]}`,
         backdropFilter: 'blur(34px) saturate(155%)',
         WebkitBackdropFilter: 'blur(34px) saturate(155%)',
         ...style,

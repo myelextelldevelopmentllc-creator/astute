@@ -19,9 +19,9 @@ export default function Navbar() {
 
   return (
     <GlassDockNav>
-      <Link to="/" className="nav-brand">
+      <Link to="/" className="nav-brand" aria-label="Astute home">
         <div className="nav-brand-mark">
-          <BarChart2 size={18} color="#030814" strokeWidth={2.7} />
+          <BarChart2 size={18} color="#F4F0E8" strokeWidth={2.7} />
         </div>
         <span>Astute</span>
       </Link>
@@ -34,6 +34,8 @@ export default function Navbar() {
               key={to}
               to={to}
               className="nav-link"
+              aria-label={label}
+              aria-current={active ? "page" : undefined}
               data-active={active}
             >
               <Icon size={14} />

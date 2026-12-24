@@ -21,7 +21,7 @@ export default function GlassMetric({
   label,
   value,
   icon,
-  color = '#F6F0E4',
+  color = '#F4F0E8',
 }: {
   label: string;
   value: string;
@@ -35,10 +35,10 @@ export default function GlassMetric({
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
         {icon}
         <div>
-          <p style={{ margin: '0 0 4px', color: 'rgba(246,240,228,0.38)', fontSize: 9, fontWeight: 900, letterSpacing: '0.09em', textTransform: 'uppercase' }}>
+          <p style={{ margin: '0 0 4px', color: 'rgba(244,240,232,0.38)', fontSize: 9, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase' }}>
             {label}
           </p>
-          <p style={{ margin: 0, color, fontSize: 18, fontWeight: 900, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+          <p style={{ margin: 0, color, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
             {animatedMetric ? (
               <AnimatedNumber
                 value={animatedMetric.value}

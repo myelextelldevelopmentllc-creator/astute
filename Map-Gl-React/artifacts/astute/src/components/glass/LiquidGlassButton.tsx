@@ -7,10 +7,10 @@ interface LiquidGlassButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const toneColor = {
-  blue: '#8DB7FF',
+  blue: '#A8BCB7',
   green: '#63CFA6',
-  gold: '#DCC8A3',
-  neutral: '#F6F0E4',
+  gold: '#C2B0A1',
+  neutral: '#F4F0E8',
 };
 
 export default function LiquidGlassButton({
@@ -29,16 +29,16 @@ export default function LiquidGlassButton({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        border: '1px solid rgba(243,231,208,0.12)',
+        border: '1px solid rgba(244,240,232,0.12)',
         borderRadius: 999,
         padding: '9px 14px',
-        background: `linear-gradient(145deg, ${toneColor[tone]}20, rgba(6,20,38,0.46))`,
-        color: tone === 'neutral' ? 'rgba(246,240,228,0.78)' : toneColor[tone],
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(243,231,208,0.06), 0 14px 40px ${toneColor[tone]}16`,
+        background: `linear-gradient(145deg, ${toneColor[tone]}20, rgba(57,37,45,0.46))`,
+        color: tone === 'neutral' ? 'rgba(244,240,232,0.78)' : toneColor[tone],
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(244,240,232,0.06), 0 14px 40px ${toneColor[tone]}16`,
         backdropFilter: 'blur(28px) saturate(150%)',
         WebkitBackdropFilter: 'blur(28px) saturate(150%)',
         fontSize: 12,
-        fontWeight: 900,
+        fontWeight: 700,
         cursor: 'pointer',
         ...style,
       }}

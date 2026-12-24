@@ -33,7 +33,7 @@ const marketProfiles = {
     signal: 84,
     rentDelta: 0,
     vacancyDelta: 0.1,
-    color: '#8DB7FF',
+    color: '#A8BCB7',
   },
   'Hudson County': {
     rentGrowth: '4.8%',
@@ -44,7 +44,7 @@ const marketProfiles = {
     signal: 91,
     rentDelta: 70,
     vacancyDelta: 0.2,
-    color: '#DCC8A3',
+    color: '#C2B0A1',
   },
   'Boston Metro': {
     rentGrowth: '4.4%',
@@ -72,7 +72,7 @@ const insights = [
   },
   {
     icon: MapPin,
-    color: '#8DB7FF',
+    color: '#A8BCB7',
     tag: 'Market Intel',
     title: 'Somerville Attracting Institutional Capital',
     body: 'Post-Green Line Extension, Somerville multifamily pricing has compressed to near Boston-proper cap rates. Secondary operators face increased competition from institutional buyers, making sub-$3M assets a relative refuge.',
@@ -80,7 +80,7 @@ const insights = [
   },
   {
     icon: Zap,
-    color: '#DCC8A3',
+    color: '#C2B0A1',
     tag: 'Capital Markets',
     title: 'Bridge Lenders Return to Multifamily',
     body: 'After 18 months of pullback, non-bank bridge lenders are re-entering the Northeast multifamily space with aggressive 70-75% LTC terms. This creates a meaningful tailwind for value-add sponsors with solid track records.',
@@ -103,8 +103,8 @@ export default function Insights() {
   const marketPulse = useMemo(() => {
     return [
       { label: 'Rent Growth', value: profile.rentGrowth, meta: 'YoY asking rent growth', color: '#63CFA6' },
-      { label: 'Vacancy', value: profile.vacancy, meta: 'Current vacancy signal', color: '#8DB7FF' },
-      { label: 'Cap Rate', value: profile.capRate, meta: 'Going-in market range', color: '#DCC8A3' },
+      { label: 'Vacancy', value: profile.vacancy, meta: 'Current vacancy signal', color: '#A8BCB7' },
+      { label: 'Cap Rate', value: profile.capRate, meta: 'Going-in market range', color: '#C2B0A1' },
       { label: 'Supply Pressure', value: profile.supplyPressure, meta: 'New delivery pressure', color: '#D66A77' },
       { label: 'Demand Driver', value: profile.demandDriver, meta: 'Primary renter catalyst', color: profile.color },
     ];
@@ -158,11 +158,11 @@ export default function Insights() {
           }}>
             Market Intelligence
           </span>
-          <h1 style={{ margin: '0 0 14px', fontSize: 42, fontWeight: 900, letterSpacing: '-0.03em', color: '#F6F0E4', lineHeight: 1.1 }}>
+          <h1 style={{ margin: '0 0 14px', fontSize: 42, fontWeight: 500, letterSpacing: '-0.03em', color: '#F4F0E8', lineHeight: 1.1 }}>
             Insights
           </h1>
-          <p style={{ margin: 0, color: 'rgba(246,240,228,0.5)', fontSize: 16, lineHeight: 1.7, maxWidth: 520 }}>
-            Market intelligence, trend analysis, and capital flows for the Northeast multifamily sector.
+          <p style={{ margin: 0, color: 'rgba(244,240,232,0.5)', fontSize: 16, lineHeight: 1.7, maxWidth: 520 }}>
+            Example market intelligence for the Northeast multifamily sector. Figures are unverified, not live market data.
           </p>
         </div>
 
@@ -170,8 +170,8 @@ export default function Insights() {
         <div className="glass" style={{ borderRadius: 24, padding: 18, marginBottom: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
             <div>
-              <h2 style={{ margin: '0 0 3px', color: '#F6F0E4', fontSize: 20, fontWeight: 900, letterSpacing: '-0.02em' }}>Market Pulse</h2>
-              <p style={{ margin: 0, color: 'rgba(246,240,228,0.42)', fontSize: 12 }}>Bloomberg-style live lens for active acquisition markets</p>
+              <h2 style={{ margin: '0 0 3px', color: '#F4F0E8', fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>Market Pulse</h2>
+              <p style={{ margin: 0, color: 'rgba(244,240,232,0.42)', fontSize: 12 }}>Illustrative market comparison</p>
             </div>
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {(Object.keys(marketProfiles) as MarketProfileKey[]).map((market) => (
@@ -183,9 +183,9 @@ export default function Insights() {
                     borderRadius: 999,
                     padding: '8px 13px',
                     background: selectedMarket === market ? `${marketProfiles[market].color}20` : 'rgba(255,255,255,0.045)',
-                    color: selectedMarket === market ? '#F6F0E4' : 'rgba(246,240,228,0.5)',
+                    color: selectedMarket === market ? '#F4F0E8' : 'rgba(244,240,232,0.5)',
                     fontSize: 12,
-                    fontWeight: 900,
+                    fontWeight: 700,
                     cursor: 'pointer',
                   }}
                 >
@@ -198,13 +198,13 @@ export default function Insights() {
             <div style={{
               borderRadius: 18,
               padding: 18,
-              background: 'rgba(3,8,20,0.38)',
+              background: 'rgba(36,25,29,0.38)',
               border: '1px solid rgba(255,255,255,0.08)',
             }}>
-              <p style={{ margin: '0 0 5px', color: 'rgba(246,240,228,0.38)', fontSize: 10, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase' }}>
+              <p style={{ margin: '0 0 5px', color: 'rgba(244,240,232,0.38)', fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase' }}>
                 Signal Strength
               </p>
-              <p style={{ margin: '0 0 12px', color: profile.color, fontSize: 42, fontWeight: 900, lineHeight: 1, letterSpacing: '-0.04em' }}>
+              <p style={{ margin: '0 0 12px', color: profile.color, fontSize: 42, fontWeight: 700, lineHeight: 1, letterSpacing: '-0.04em' }}>
                 {profile.signal}
               </p>
               <div style={{ height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
@@ -224,20 +224,20 @@ export default function Insights() {
                       borderRadius: 18,
                       padding: '18px 20px',
                       cursor: 'pointer',
-                      border: active ? `1px solid ${color}55` : '1px solid rgba(243,231,208,0.10)',
+                      border: active ? `1px solid ${color}55` : '1px solid rgba(244,240,232,0.10)',
                       background: active ? `linear-gradient(180deg, ${color}16, rgba(255,255,255,0.035))` : undefined,
                       transition: 'transform 0.25s, border-color 0.25s, background 0.25s',
                     }}
                     onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-2px)')}
                     onMouseLeave={e => (e.currentTarget.style.transform = '')}
                   >
-                    <span style={{ display: 'block', color: 'rgba(246,240,228,0.38)', fontSize: 10, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', marginBottom: 8 }}>
+                    <span style={{ display: 'block', color: 'rgba(244,240,232,0.38)', fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', marginBottom: 8 }}>
                       {label}
                     </span>
-                    <span style={{ display: 'block', color, fontSize: label === 'Demand Driver' ? 18 : 24, fontWeight: 900, letterSpacing: '-0.025em', marginBottom: 4 }}>
+                    <span style={{ display: 'block', color, fontSize: label === 'Demand Driver' ? 18 : 24, fontWeight: 700, letterSpacing: '-0.025em', marginBottom: 4 }}>
                       {value}
                     </span>
-                    <span style={{ color: 'rgba(246,240,228,0.46)', fontSize: 12, fontWeight: 600 }}>
+                    <span style={{ color: 'rgba(244,240,232,0.46)', fontSize: 12, fontWeight: 600 }}>
                       {meta}
                     </span>
                   </button>
@@ -249,7 +249,7 @@ export default function Insights() {
 
         {/* Signal filters */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14, marginBottom: 24 }}>
-          {[{ label: 'Selected Market', value: selectedMarket, meta: profile.demandDriver, color: profile.color }, { label: 'Portfolio Exposure', value: String(PROPERTIES.filter(p => p.tag === selectedMarket).length), meta: 'Assets in this lens', color: '#8DB7FF' }, { label: 'Pulse Filter', value: activePulse, meta: 'Click below to refine dispatches', color: '#63CFA6' }].map(({ label, value, meta, color }) => {
+          {[{ label: 'Selected Market', value: selectedMarket, meta: profile.demandDriver, color: profile.color }, { label: 'Portfolio Exposure', value: String(PROPERTIES.filter(p => p.tag === selectedMarket).length), meta: 'Assets in this lens', color: '#A8BCB7' }, { label: 'Pulse Filter', value: activePulse, meta: 'Click below to refine dispatches', color: '#63CFA6' }].map(({ label, value, meta, color }) => {
             const active = activePulse === label;
             return (
               <div
@@ -259,17 +259,17 @@ export default function Insights() {
                   textAlign: 'left',
                   borderRadius: 18,
                   padding: '18px 20px',
-                  border: active ? `1px solid ${color}55` : '1px solid rgba(243,231,208,0.10)',
+                  border: active ? `1px solid ${color}55` : '1px solid rgba(244,240,232,0.10)',
                   background: active ? `linear-gradient(180deg, ${color}16, rgba(255,255,255,0.035))` : undefined,
                 }}
               >
-                <span style={{ display: 'block', color: 'rgba(246,240,228,0.38)', fontSize: 10, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', marginBottom: 8 }}>
+                <span style={{ display: 'block', color: 'rgba(244,240,232,0.38)', fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', marginBottom: 8 }}>
                   {label}
                 </span>
-                <span style={{ display: 'block', color, fontSize: 24, fontWeight: 900, letterSpacing: '-0.025em', marginBottom: 4 }}>
+                <span style={{ display: 'block', color, fontSize: 24, fontWeight: 700, letterSpacing: '-0.025em', marginBottom: 4 }}>
                   {value}
                 </span>
-                <span style={{ color: 'rgba(246,240,228,0.46)', fontSize: 12, fontWeight: 600 }}>
+                <span style={{ color: 'rgba(244,240,232,0.46)', fontSize: 12, fontWeight: 600 }}>
                   {meta}
                 </span>
               </div>
@@ -287,9 +287,9 @@ export default function Insights() {
                 borderRadius: 999,
                 padding: '8px 14px',
                 background: activePulse === tag ? 'rgba(94,224,161,0.14)' : 'rgba(255,255,255,0.045)',
-                color: activePulse === tag ? '#9ff0c4' : 'rgba(246,240,228,0.48)',
+                color: activePulse === tag ? '#9ff0c4' : 'rgba(244,240,232,0.48)',
                 fontSize: 12,
-                fontWeight: 800,
+                fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
@@ -302,19 +302,19 @@ export default function Insights() {
         <div className="glass" style={{ borderRadius: 24, padding: 18, marginBottom: 40 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', padding: '4px 6px 18px' }}>
             <div>
-              <h2 style={{ margin: '0 0 4px', color: '#F6F0E4', fontSize: 20, fontWeight: 900, letterSpacing: '-0.02em' }}>Market Dashboard</h2>
-              <p style={{ margin: 0, color: 'rgba(246,240,228,0.42)', fontSize: 12 }}>Active lens: {selectedMarket} · {activePulse}</p>
+              <h2 style={{ margin: '0 0 4px', color: '#F4F0E8', fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>Market Dashboard</h2>
+              <p style={{ margin: 0, color: 'rgba(244,240,232,0.42)', fontSize: 12 }}>Active lens: {selectedMarket} · {activePulse}</p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               {['Base', 'Upside', 'Stress'].map((mode) => (
                 <span key={mode} style={{
                   padding: '6px 10px',
                   borderRadius: 999,
-                  background: mode === 'Base' ? 'rgba(79,140,255,0.15)' : 'rgba(255,255,255,0.045)',
+                  background: mode === 'Base' ? 'rgba(168,188,183,0.15)' : 'rgba(255,255,255,0.045)',
                   border: '1px solid rgba(255,255,255,0.08)',
-                  color: mode === 'Base' ? '#c4d4ff' : 'rgba(246,240,228,0.38)',
+                  color: mode === 'Base' ? '#D2E0DB' : 'rgba(244,240,232,0.38)',
                   fontSize: 10,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   letterSpacing: '0.07em',
                   textTransform: 'uppercase',
                 }}>{mode}</span>
@@ -323,8 +323,8 @@ export default function Insights() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: 20 }}>
           <div className="glass" style={{ borderRadius: 20, padding: '24px 24px 14px' }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: '#F6F0E4' }}>Median Rent Trend</h3>
-            <p style={{ margin: '0 0 20px', color: 'rgba(246,240,228,0.4)', fontSize: 12 }}>Northeast multifamily 2BR, $/mo</p>
+            <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: '#F4F0E8' }}>Median Rent Trend</h3>
+            <p style={{ margin: '0 0 20px', color: 'rgba(244,240,232,0.4)', fontSize: 12 }}>Northeast multifamily 2BR, $/mo</p>
             <ResponsiveContainer width="100%" height={180}>
               <AreaChart data={adjustedTrends}>
                 <defs>
@@ -334,13 +334,13 @@ export default function Insights() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: 'rgba(246,240,228,0.4)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={v => `$${v.toLocaleString()}`} tick={{ fill: 'rgba(246,240,228,0.4)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="label" tick={{ fill: 'rgba(244,240,232,0.4)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={v => `$${v.toLocaleString()}`} tick={{ fill: 'rgba(244,240,232,0.4)', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
                   formatter={(v: number) => [`$${v.toLocaleString()}`, 'Median Rent']}
-                  contentStyle={{ background: '#061426', border: '1px solid rgba(243,231,208,0.12)', borderRadius: 12 }}
-                  labelStyle={{ color: 'rgba(246,240,228,0.6)' }}
-                  itemStyle={{ color: '#F6F0E4' }}
+                  contentStyle={{ background: '#39252D', border: '1px solid rgba(244,240,232,0.12)', borderRadius: 12 }}
+                  labelStyle={{ color: 'rgba(244,240,232,0.6)' }}
+                  itemStyle={{ color: '#F4F0E8' }}
                 />
                 <Area type="monotone" dataKey="rent" stroke="#63CFA6" fill="url(#gr)" strokeWidth={2} dot={false} />
               </AreaChart>
@@ -348,20 +348,20 @@ export default function Insights() {
           </div>
 
           <div className="glass" style={{ borderRadius: 20, padding: '24px 24px 14px' }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: '#F6F0E4' }}>Cap Rates by Market</h3>
-            <p style={{ margin: '0 0 20px', color: 'rgba(246,240,228,0.4)', fontSize: 12 }}>Current going-in cap rate ranges</p>
+            <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: '#F4F0E8' }}>Cap Rates by Market</h3>
+            <p style={{ margin: '0 0 20px', color: 'rgba(244,240,232,0.4)', fontSize: 12 }}>Current going-in cap rate ranges</p>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={adjustedCapRates} barCategoryGap="35%">
                 <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="market" tick={{ fill: 'rgba(246,240,228,0.4)', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={v => `${v}%`} tick={{ fill: 'rgba(246,240,228,0.4)', fontSize: 11 }} axisLine={false} tickLine={false} domain={[3, 8]} />
+                <XAxis dataKey="market" tick={{ fill: 'rgba(244,240,232,0.4)', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={v => `${v}%`} tick={{ fill: 'rgba(244,240,232,0.4)', fontSize: 11 }} axisLine={false} tickLine={false} domain={[3, 8]} />
                 <Tooltip
                   formatter={(v: number) => [`${v}%`, 'Cap Rate']}
-                  contentStyle={{ background: '#061426', border: '1px solid rgba(243,231,208,0.12)', borderRadius: 12 }}
-                  labelStyle={{ color: 'rgba(246,240,228,0.6)' }}
-                  itemStyle={{ color: '#F6F0E4' }}
+                  contentStyle={{ background: '#39252D', border: '1px solid rgba(244,240,232,0.12)', borderRadius: 12 }}
+                  labelStyle={{ color: 'rgba(244,240,232,0.6)' }}
+                  itemStyle={{ color: '#F4F0E8' }}
                 />
-                <Bar dataKey="cap" fill="#8DB7FF" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="cap" fill="#A8BCB7" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -371,19 +371,19 @@ export default function Insights() {
         {/* Portfolio IRR comparison */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: 20, marginBottom: 40 }}>
           <div className="glass" style={{ borderRadius: 22, padding: 22 }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 900, color: '#F6F0E4' }}>Opportunity Radar</h3>
-            <p style={{ margin: '0 0 16px', color: 'rgba(246,240,228,0.42)', fontSize: 12 }}>{selectedMarket} relative signal stack</p>
+            <h3 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 700, color: '#F4F0E8' }}>Opportunity Radar</h3>
+            <p style={{ margin: '0 0 16px', color: 'rgba(244,240,232,0.42)', fontSize: 12 }}>{selectedMarket} relative signal stack</p>
             <ResponsiveContainer width="100%" height={250}>
               <RadarChart data={opportunityRadar}>
-                <PolarGrid stroke="rgba(243,231,208,0.10)" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(246,240,228,0.46)', fontSize: 11 }} />
+                <PolarGrid stroke="rgba(244,240,232,0.10)" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(244,240,232,0.46)', fontSize: 11 }} />
                 <Radar dataKey="value" stroke={profile.color} fill={profile.color} fillOpacity={0.22} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
           <div className="glass" style={{ borderRadius: 22, padding: 22 }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 900, color: '#F6F0E4' }}>What Changed This Month?</h3>
-            <p style={{ margin: '0 0 16px', color: 'rgba(246,240,228,0.42)', fontSize: 12 }}>Signals the acquisition desk would re-underwrite today</p>
+            <h3 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 700, color: '#F4F0E8' }}>What Changed This Month?</h3>
+            <p style={{ margin: '0 0 16px', color: 'rgba(244,240,232,0.42)', fontSize: 12 }}>Signals the acquisition desk would re-underwrite today</p>
             <div style={{ display: 'grid', gap: 10 }}>
               {[
                 ['Rent momentum', `${selectedMarket} rent growth printed at ${profile.rentGrowth}, keeping mark-to-market upside active.`],
@@ -392,8 +392,8 @@ export default function Insights() {
                 ['Supply pressure', `${profile.supplyPressure} supply pressure informs renovation timing and lease-up risk.`],
               ].map(([label, body]) => (
                 <div key={label} style={{ borderRadius: 16, padding: 14, background: 'rgba(255,255,255,0.045)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <p style={{ margin: '0 0 4px', color: profile.color, fontSize: 11, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{label}</p>
-                  <p style={{ margin: 0, color: 'rgba(246,240,228,0.62)', fontSize: 13, lineHeight: 1.6 }}>{body}</p>
+                  <p style={{ margin: '0 0 4px', color: profile.color, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{label}</p>
+                  <p style={{ margin: 0, color: 'rgba(244,240,232,0.62)', fontSize: 13, lineHeight: 1.6 }}>{body}</p>
                 </div>
               ))}
             </div>
@@ -402,14 +402,14 @@ export default function Insights() {
 
         {/* Portfolio IRR comparison */}
         <div className="glass" style={{ borderRadius: 20, padding: '24px 26px', marginBottom: 40 }}>
-          <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: '#F6F0E4' }}>Portfolio — Projected Returns by Property</h3>
-          <p style={{ margin: '0 0 20px', color: 'rgba(246,240,228,0.4)', fontSize: 12 }}>Asking price vs. price per unit across active pipeline</p>
+          <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: '#F4F0E8' }}>Portfolio — Projected Returns by Property</h3>
+          <p style={{ margin: '0 0 20px', color: 'rgba(244,240,232,0.4)', fontSize: 12 }}>Asking price vs. price per unit across active pipeline</p>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 600 }}>
               <thead>
                 <tr>
                   {['Property', 'Location', 'Units', 'Asking Price', 'Per Unit', 'Cap Rate In', 'Target IRR', 'Score'].map(h => (
-                    <th key={h} style={{ padding: '0 12px 12px 0', textAlign: 'left', color: 'rgba(246,240,228,0.36)', fontSize: 10, letterSpacing: '0.07em', textTransform: 'uppercase', fontWeight: 700, borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                    <th key={h} style={{ padding: '0 12px 12px 0', textAlign: 'left', color: 'rgba(244,240,232,0.36)', fontSize: 10, letterSpacing: '0.07em', textTransform: 'uppercase', fontWeight: 700, borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                       {h}
                     </th>
                   ))}
@@ -419,17 +419,17 @@ export default function Insights() {
                 {PROPERTIES.map(p => (
                   <tr key={p.id}>
                     {[
-                      <span style={{ color: '#F6F0E4', fontWeight: 700 }}>{p.name}</span>,
-                      <span style={{ color: 'rgba(246,240,228,0.5)' }}>{p.location}</span>,
-                      <span style={{ color: '#DCC8A3', fontWeight: 700 }}>{p.units}</span>,
-                      <span style={{ color: '#F6F0E4', fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(p.askingPrice)}</span>,
-                      <span style={{ color: '#F6F0E4', fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(p.pricePerUnit)}</span>,
-                      <span style={{ color: '#8DB7FF', fontWeight: 700 }}>{p.financials.capRateIn}%</span>,
+                      <span style={{ color: '#F4F0E8', fontWeight: 700 }}>{p.name}</span>,
+                      <span style={{ color: 'rgba(244,240,232,0.5)' }}>{p.location}</span>,
+                      <span style={{ color: '#C2B0A1', fontWeight: 700 }}>{p.units}</span>,
+                      <span style={{ color: '#F4F0E8', fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(p.askingPrice)}</span>,
+                      <span style={{ color: '#F4F0E8', fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(p.pricePerUnit)}</span>,
+                      <span style={{ color: '#A8BCB7', fontWeight: 700 }}>{p.financials.capRateIn}%</span>,
                       <span style={{ color: '#63CFA6', fontWeight: 700 }}>{p.irr}</span>,
                       <span style={{
                         display: 'inline-block', padding: '2px 10px', borderRadius: 999,
-                        background: p.score >= 90 ? 'rgba(94,224,161,0.15)' : 'rgba(79,140,255,0.12)',
-                        color: p.score >= 90 ? '#63CFA6' : '#8DB7FF', fontWeight: 800, fontSize: 12,
+                        background: p.score >= 90 ? 'rgba(94,224,161,0.15)' : 'rgba(168,188,183,0.12)',
+                        color: p.score >= 90 ? '#63CFA6' : '#A8BCB7', fontWeight: 700, fontSize: 12,
                       }}>{p.score}</span>,
                     ].map((cell, i) => (
                       <td key={i} style={{ padding: '13px 12px 13px 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: 13 }}>
@@ -444,7 +444,7 @@ export default function Insights() {
         </div>
 
         {/* Insight articles */}
-        <h2 style={{ margin: '0 0 24px', fontSize: 24, fontWeight: 800, color: '#F6F0E4', letterSpacing: '-0.02em' }}>
+        <h2 style={{ margin: '0 0 24px', fontSize: 24, fontWeight: 700, color: '#F4F0E8', letterSpacing: '-0.02em' }}>
           Market Dispatches
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 20 }}>
@@ -462,10 +462,10 @@ export default function Insights() {
                   <Icon size={11} color={color} />
                   <span style={{ fontSize: 10, fontWeight: 700, color, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{tag}</span>
                 </div>
-                <span style={{ color: 'rgba(246,240,228,0.32)', fontSize: 11 }}>{date}</span>
+                <span style={{ color: 'rgba(244,240,232,0.32)', fontSize: 11 }}>{date}</span>
               </div>
-              <h3 style={{ margin: '0 0 10px', fontSize: 16, fontWeight: 800, color: '#F6F0E4', lineHeight: 1.3 }}>{title}</h3>
-              <p style={{ margin: 0, color: 'rgba(246,240,228,0.54)', fontSize: 13, lineHeight: 1.7 }}>{body}</p>
+              <h3 style={{ margin: '0 0 10px', fontSize: 16, fontWeight: 700, color: '#F4F0E8', lineHeight: 1.3 }}>{title}</h3>
+              <p style={{ margin: 0, color: 'rgba(244,240,232,0.54)', fontSize: 13, lineHeight: 1.7 }}>{body}</p>
             </div>
           ))}
         </div>

@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="section site-footer-inner">
         <div className="footer-brand">
           <div className="footer-brand-mark">
-            <BarChart2 size={14} color="#030814" strokeWidth={2.5} />
+            <BarChart2 size={14} color="#F4F0E8" strokeWidth={2.5} />
           </div>
           <span>Astute</span>
         </div>
@@ -23,7 +23,7 @@ export default function Footer() {
           ))}
         </div>
         <p>
-          © 2026 Astute Capital. All rights reserved.
+          Independent real estate research and financial modeling.
         </p>
       </div>
     </footer>

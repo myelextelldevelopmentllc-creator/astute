@@ -53,7 +53,7 @@ export default function CommandPalette() {
             position: 'fixed',
             inset: 0,
             zIndex: 200,
-            background: 'rgba(3,8,20,0.48)',
+            background: 'rgba(36,25,29,0.48)',
             WebkitBackdropFilter: 'blur(16px)',
             display: 'flex',
             alignItems: 'flex-start',
@@ -73,7 +73,7 @@ export default function CommandPalette() {
               label="Astute command palette"
             >
               <div className="astute-command-input-wrap">
-                <Search size={17} color="rgba(246,240,228,0.45)" />
+                <Search size={17} color="rgba(244,240,232,0.45)" />
                 <Command.Input autoFocus placeholder="Search commands, markets, properties..." />
                 <span>ESC</span>
               </div>

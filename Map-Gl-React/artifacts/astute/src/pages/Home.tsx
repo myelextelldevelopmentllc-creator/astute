@@ -14,7 +14,7 @@ import AnimatedNumber from '../components/motion/AnimatedNumber';
 import RevealWords from '../components/motion/RevealWords';
 import AnimatedChartShell from '../components/motion/AnimatedChartShell';
 
-const SCORE_COLOR = (s: number) => s >= 90 ? '#63CFA6' : s >= 85 ? '#8DB7FF' : '#DCC8A3';
+const SCORE_COLOR = (s: number) => s >= 90 ? '#63CFA6' : s >= 85 ? '#A8BCB7' : '#C2B0A1';
 
 type ChapterType = 'hero' | 'landmark' | 'transition' | 'property' | 'outro';
 
@@ -53,7 +53,7 @@ const CINEMATIC_CHAPTERS: Chapter[] = [
     id: 'hero',
     type: 'hero',
     title: 'Astute OS for real estate capital.',
-    subtitle: 'A cinematic map, portfolio terminal, and underwriting layer for faster investment decisions.',
+    subtitle: 'A personal research workspace for geographic analysis, property case studies and financial modeling. Example data is unverified.',
     city: 'Regional Overview',
     camera: { center: [-73.62, 41.28], zoom: 6.65, pitch: 18, bearing: -9, duration: 2200 },
     metric: { label: 'Tracked markets', value: 3 },

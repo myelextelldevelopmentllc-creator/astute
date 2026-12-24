@@ -12,7 +12,7 @@ interface Particle {
   pulseSpeed: number;
 }
 
-const COLORS = ['#8DB7FF', '#4F8CFF', '#DCC8A3', '#F3E7D0'];
+const COLORS = ['#A8BCB7', '#A8BCB7', '#C2B0A1', '#F4F0E8'];
 
 export default function ParticleField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
