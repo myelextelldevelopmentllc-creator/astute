@@ -1,0 +1,291 @@
+.route {
+  animation: arrive 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.glass-dock-nav {
+  border-radius: 16px;
+  box-shadow: 0 5px 25px #23121c22;
+  background: #38232cf5;
+}
+.nav-link {
+  color: #e1d7d2;
+  border-radius: 9px;
+}
+.nav-link[data-active="true"] {
+  background: var(--brand-celadon);
+  color: #24191d;
+}
+.glass,
+.liquid-glass-card,
+.astute-command {
+  box-shadow: 0 12px 40px #170c121c;
+  border-color: #f4f0e829;
+}
+.glass::before,
+.liquid-glass-card::before,
+.liquid-glass-card::after,
+.glass::after {
+  opacity: 0.15;
+}
+.route :is(button, a) {
+  transition:
+    color 0.22s,
+    background-color 0.22s,
+    box-shadow 0.22s,
+    translate 0.26s;
+}
+.route :is(button, a):hover {
+  translate: 0 -1px;
+}
+.route .section h1 {
+  font-size: clamp(40px, 5vw, 70px) !important;
+  line-height: 1.06 !important;
+}
+.route .section :is(p, span)[style*="color: rgba(244, 240, 232, 0.3"],
+.route .section :is(p, span)[style*="color: rgba(244, 240, 232, 0.4"] {
+  color: #c9beba !important;
+}
+body:has(.overview) {
+  background: #f4f0e8;
+}
+.overview {
+  color: #512d38;
+  max-width: 1480px;
+  margin: auto;
+  padding: 0 5%;
+}
+.front {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  padding: clamp(28px, 5vw, 74px) 0;
+}
+.lead {
+  padding-right: 7%;
+}
+.lead small,
+.maquette figcaption {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+.lead small {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lead small:before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+.lead h1 {
+  font-size: clamp(64px, 7.9vw, 118px);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+  margin: 32px 0 24px;
+}
+.lead em {
+  font-weight: 400;
+}
+.lead p,
+.book p {
+  color: #645a58;
+  line-height: 1.6;
+}
+.lead p {
+  font-size: 18px;
+  max-width: 385px;
+}
+.actions,
+.tools,
+.actions a,
+.book header,
+.book header a,
+.tools button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.actions {
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+.actions a,
+.tools button {
+  padding: 14px 19px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.actions a:first-child,
+.tools button[aria-pressed="true"] {
+  background: #512d38;
+  color: #fffaf2;
+}
+.actions a:hover,
+.tools button:hover {
+  background: #38232c;
+  color: white;
+}
+.maquette {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  height: clamp(470px, 44vw, 650px);
+  background: radial-gradient(
+    ellipse at 50% 36%,
+    #89555a,
+    #512d38 69%,
+    #3d212c
+  );
+  color: #f4f0e8;
+}
+.maquette:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(30deg, #f4f0e810 0 1px, transparent 1px 35px),
+    repeating-linear-gradient(-30deg, #f4f0e810 0 1px, transparent 1px 35px);
+}
+.stage {
+  position: absolute;
+  inset: 0 0 6%;
+  background: center/contain no-repeat url("/massing.webp");
+}
+.stage:has(canvas) {
+  background: none;
+}
+.maquette figcaption {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  font-size: 10px;
+}
+.tools {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 3px;
+  background: #f4f0e8;
+  color: #512d38;
+  border-radius: 12px;
+  padding: 4px;
+  white-space: nowrap;
+}
+.tools button {
+  font-size: 13px;
+  padding: 11px;
+}
+.book {
+  border-top: 1px solid #baa99e;
+  padding: 36px 0;
+}
+.book header {
+  justify-content: space-between;
+}
+.book h2 {
+  font: 500 clamp(32px, 4vw, 56px)/1.15 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.book header a,
+.book p {
+  font-size: 14px;
+}
+.book p {
+  margin: 14px 0 24px;
+}
+.book > a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2fr 1fr 0.6fr 1fr auto;
+  gap: 16px;
+  padding: 24px 10px;
+  border-top: 1px solid #512d382b;
+}
+.book > a:hover {
+  background: #e5e6dd;
+}
+.book b {
+  text-align: right;
+  font-weight: 500;
+}
+.overview a:focus-visible,
+.tools button:focus-visible {
+  outline-color: #84415a;
+}
+body:has(.overview) .site-footer {
+  background: #38232c;
+  margin-top: 30px;
+}
+@media (max-width: 800px) {
+  .front {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .lead {
+    padding: 0;
+  }
+  .lead h1 {
+    margin: 18px 0;
+  }
+  .lead p {
+    font-size: 16px;
+  }
+  .actions {
+    margin-top: 18px;
+  }
+  .maquette {
+    height: clamp(390px, 85vw, 510px);
+  }
+  .book > a {
+    grid-template-columns: 1fr auto;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .book > a svg {
+    display: none;
+  }
+  .book > a span:first-of-type {
+    grid-row: 2;
+  }
+  .book > a b {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .book header a {
+    font-size: 12px;
+  }
+  .actions a {
+    padding: 12px;
+  }
+  .book > a span:nth-of-type(2) {
+    text-align: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route {
+    animation: none;
+  }
+  .route :is(button, a):hover {
+    translate: none;
+  }
+}
+.stage {
+  inset: 38px 0 56px;
+}
