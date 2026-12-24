@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import type { ReactNode } from 'react';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 
-interface LiquidGlassButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface LiquidGlassButtonProps extends HTMLMotionProps<"button"> {
   children: ReactNode;
   tone?: 'blue' | 'green' | 'gold' | 'neutral';
 }

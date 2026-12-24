@@ -9,7 +9,7 @@ The existing project contains macOS-specific native dependency declarations and 
 Oxblood #512D38, celadon #A8BCB7, porcelain #F4F0E8, taupe #C2B0A1 and graphite #30302F. The existing cinematic dark layout is retained, with warmer dark surfaces. Boska is used for display typography; Satoshi for controls and body text. Fontshare delivery is used with system fallbacks. Financial tables use tabular numerals.
 
 ## Research integrity
-Portfolio fixtures (src/lib/portfolioData.ts) and Insights indicators must be treated as unverified until each has source attribution and dates. The Strategy simulator applies heuristic coefficients rather than solving for IRR from dated cash flows. Replace it with a tested cash-flow engine before using outputs for analysis. Keep modeled scenarios distinct from sourced observations.
+Portfolio fixtures (src/lib/portfolioData.ts) and Insights indicators must be treated as unverified until each has source attribution and dates. The Strategy model solves annual equity IRR on year-end cash flows with upfront renovation, interest-only debt and a sale at forward NOI divided by exit cap. Run `node tests/cashFlow.mjs` on Node 24. Preset inputs are illustrative and separate from portfolio fixtures. Keep modeled scenarios distinct from sourced observations.
 
 ## Release safety
 Keep development separate from the production branch. The noindex meta tag is not access control. Cloudflare Pages and any preview deployments need verified access protection before storing private content. Map style and image URLs are external dependencies; audit usage terms and fallback behavior before relying on them. No paid service or AI API is required by this change.

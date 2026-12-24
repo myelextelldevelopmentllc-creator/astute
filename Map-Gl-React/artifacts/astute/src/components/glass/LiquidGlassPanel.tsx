@@ -1,12 +1,12 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { HTMLMotionProps } from "framer-motion";
+import type { ReactNode } from 'react';
 import LiquidGlassCard from './LiquidGlassCard';
 
-interface LiquidGlassPanelProps extends HTMLAttributes<HTMLDivElement> {
+interface LiquidGlassPanelProps extends HTMLMotionProps<"div"> {
   children: ReactNode;
   title?: string;
   eyebrow?: string;
   action?: ReactNode;
-  style?: CSSProperties;
 }
 
 export default function LiquidGlassPanel({

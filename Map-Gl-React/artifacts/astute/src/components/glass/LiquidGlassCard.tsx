@@ -1,11 +1,10 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import type { ReactNode } from 'react';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 
-interface LiquidGlassCardProps extends HTMLAttributes<HTMLDivElement> {
+interface LiquidGlassCardProps extends HTMLMotionProps<"div"> {
   children: ReactNode;
   accent?: 'blue' | 'green' | 'gold' | 'neutral';
   interactive?: boolean;
-  style?: CSSProperties;
 }
 
 const accentGlow = {

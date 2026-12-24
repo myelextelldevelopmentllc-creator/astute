@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { project } from '../lib/cashFlow';
 import { Target, TrendingUp, Shield, Clock, MapPin, Building2 } from 'lucide-react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { PROPERTIES, totalUnits, portfolioValue, fmtCurrency } from '../lib/portfolioData';
@@ -57,29 +58,12 @@ export default function Strategy() {
   const [purchasePrice, setPurchasePrice] = useState(Math.round(portfolioValue / PROPERTIES.length));
   const [vacancy, setVacancy] = useState(4.5);
 
-  const underwriting = useMemo(() => {
-    const currentNOI = PROPERTIES.reduce((sum, property) => sum + property.financials.currentNOI, 0);
-    const baseRenovation = PROPERTIES.reduce((sum, property) => sum + property.financials.renovationBudget, 0) / PROPERTIES.length;
-    const growthLift = (rentGrowth - 3.5) * 1.35;
-    const capDrag = (exitCap - 6.2) * 2.1;
-    const debtDrag = (debtRate - 6.8) * 1.2;
-    const holdLift = (holdPeriod - 5) * 0.45;
-    const vacancyDrag = (vacancy - 4.5) * 0.8;
-    const basisLift = ((portfolioValue / PROPERTIES.length - purchasePrice) / 100000) * 0.22;
-    const renovationLift = ((renovationBudget - baseRenovation) / 100000) * 0.42;
-    const midpoint = Math.max(5, Math.min(31, 18 + growthLift - capDrag - debtDrag - vacancyDrag + holdLift + renovationLift + basisLift));
-    const low = Math.max(6, midpoint - 3.2);
-    const high = midpoint + 3.8;
-    const multiple = 1 + (midpoint / 100) * holdPeriod * 0.68;
-    const noiGrowth = Math.max(0.84, 1 + rentGrowth / 100 * holdPeriod + renovationBudget / 2600000 - vacancy / 160);
-    const stabilizedNOI = currentNOI * noiGrowth;
-    const exitValue = stabilizedNOI / (exitCap / 100);
-    const risk =
-      exitCap >= 7 || debtRate >= 8 || rentGrowth < 3 || vacancy > 7 ? 'Defensive' :
-      rentGrowth >= 5 && exitCap <= 6 ? 'Aggressive' :
-      'Balanced';
-    return { low, high, multiple, risk, stabilizedNOI, exitValue };
-  }, [debtRate, exitCap, holdPeriod, purchasePrice, renovationBudget, rentGrowth, vacancy]);
+  const [rent, setRent] = useState(180000);
+  const [expenses, setExpenses] = useState(50000);
+  const [ltv, setLtv] = useState(65);
+  const [preset, setPreset] = useState('Base Case');
+  const underwriting = project({ rentGrowth, exitCap, debtRate, holdPeriod,
+    renovationBudget, purchasePrice, vacancy, rent, expenses, ltv });
 
   const applyScenario = (scenario: 'Defensive' | 'Base Case' | 'Upside' | 'Recession') => {
     const settings = {
@@ -88,6 +72,10 @@ export default function Strategy() {
       Upside: { rentGrowth: 5.8, exitCap: 5.7, debtRate: 6.1, holdPeriod: 6, renovationBudget: 340000, vacancy: 3.2, purchasePrice: 1450000 },
       Recession: { rentGrowth: 0.8, exitCap: 7.8, debtRate: 8.4, holdPeriod: 8, renovationBudget: 90000, vacancy: 8.5, purchasePrice: 1325000 },
     }[scenario];
+    setPreset(scenario);
+    setRent(180000);
+    setExpenses(50000);
+    setLtv(65);
     setRentGrowth(settings.rentGrowth);
     setExitCap(settings.exitCap);
     setDebtRate(settings.debtRate);
@@ -131,10 +119,10 @@ export default function Strategy() {
                 Interactive Underwriting
               </span>
               <h2 style={{ margin: '8px 0 8px', fontSize: 24, fontWeight: 700, color: '#F4F0E8', letterSpacing: '-0.025em' }}>
-                Scenario Sensitivity (Heuristic)
+                Acquisition cash flows
               </h2>
               <p style={{ margin: '0 0 22px', color: 'rgba(244,240,232,0.48)', fontSize: 13, lineHeight: 1.7, maxWidth: 620 }}>
-                Adjust the major value-add assumptions to see how the strategy posture changes. Outputs are illustrative heuristic estimates, not cash-flow-derived IRR or verified investment results.
+                Single illustrative property, annual pre-tax flows. Renovations are funded upfront. Interest-only loan repaid at sale. Expenses grow 2% annually. Sale uses next year’s NOI with a zero floor and 2% selling costs. Excludes acquisition fees and additional capital reserves.
               </p>
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
@@ -146,10 +134,10 @@ export default function Strategy() {
                       border: '1px solid rgba(255,255,255,0.11)',
                       borderRadius: 999,
                       padding: '8px 13px',
-                      background: scenario === underwriting.risk || (scenario === 'Base Case' && underwriting.risk === 'Balanced')
+                      background: scenario === preset
                         ? 'rgba(168,188,183,0.16)'
                         : 'rgba(255,255,255,0.045)',
-                      color: scenario === underwriting.risk || (scenario === 'Base Case' && underwriting.risk === 'Balanced')
+                      color: scenario === preset
                         ? '#D2E0DB'
                         : 'rgba(244,240,232,0.52)',
                       fontSize: 12,
@@ -164,14 +152,17 @@ export default function Strategy() {
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 18 }}>
                 {[
+                  { label: 'Annual Gross Rent', value: rent, suffix: '', min: 0, max: 500000, step: 1000, set: setRent, color: '#F4F0E8', currency: true },
+                  { label: 'Annual Operating Expenses', value: expenses, suffix: '', min: 0, max: 300000, step: 1000, set: setExpenses, color: '#F4F0E8', currency: true },
+                  { label: 'Loan to Value', value: ltv, suffix: '%', min: 0, max: 90, step: 1, set: setLtv, color: '#A8BCB7' },
                   { label: 'Rent Growth', value: rentGrowth, suffix: '%', min: 0, max: 8, step: 0.1, set: setRentGrowth, color: '#63CFA6' },
                   { label: 'Exit Cap Rate', value: exitCap, suffix: '%', min: 4.5, max: 8.5, step: 0.1, set: setExitCap, color: '#C2B0A1' },
                   { label: 'Debt Rate', value: debtRate, suffix: '%', min: 4.5, max: 9.5, step: 0.1, set: setDebtRate, color: '#D66A77' },
                   { label: 'Vacancy', value: vacancy, suffix: '%', min: 2, max: 10, step: 0.1, set: setVacancy, color: '#C2B0A1' },
                   { label: 'Hold Period', value: holdPeriod, suffix: ' yrs', min: 3, max: 10, step: 1, set: setHoldPeriod, color: '#A8BCB7' },
                   { label: 'Renovation Budget', value: renovationBudget, suffix: '', min: 50000, max: 450000, step: 10000, set: setRenovationBudget, color: '#C2B0A1', currency: true },
-                  { label: 'Purchase Price', value: purchasePrice, suffix: '', min: 900000, max: 3200000, step: 25000, set: setPurchasePrice, color: '#A8BCB7', currency: true },
-                ].map(({ label, value, suffix, min, max, step, set, color }) => (
+                  { label: 'Purchase Price', value: purchasePrice, suffix: '', min: 900000, max: 3200000, step: 1, set: setPurchasePrice, color: '#A8BCB7', currency: true },
+                ].map(({ label, value, suffix, min, max, step, set, color, currency }) => (
                   <label key={label} style={{
                     display: 'block',
                     borderRadius: 18,
@@ -182,7 +173,7 @@ export default function Strategy() {
                       <span style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
                         <span style={{ color: 'rgba(244,240,232,0.42)', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{label}</span>
                       <span style={{ color, fontSize: 14, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-                        {label === 'Renovation Budget' || label === 'Purchase Price' ? fmtCurrency(value) : value.toFixed(step === 1 ? 0 : 1)}{suffix}
+                        {currency ? fmtCurrency(value) : value.toFixed(step === 1 ? 0 : 1)}{suffix}
                       </span>
                     </span>
                     <input
@@ -191,7 +182,7 @@ export default function Strategy() {
                       max={max}
                       step={step}
                       value={value}
-                      onChange={e => set(Number(e.target.value))}
+                      onChange={e => { setPreset('Custom'); set(Number(e.target.value)); }}
                       style={sliderStyle}
                     />
                   </label>
@@ -207,29 +198,35 @@ export default function Strategy() {
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)',
             }}>
               <p style={{ margin: '0 0 5px', color: 'rgba(244,240,232,0.36)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                Illustrative Return Estimate
+                Annual equity IRR
               </p>
               <p style={{ margin: '0 0 20px', color: '#63CFA6', fontSize: 42, lineHeight: 1, fontWeight: 700, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>
-                {underwriting.low.toFixed(1)}-{underwriting.high.toFixed(1)}%
+                {underwriting.irr === null ? 'No unique IRR' : (underwriting.irr * 100).toFixed(2) + '%'}
               </p>
               <ResponsiveContainer width="100%" height={160}>
-                <BarChart data={[
-                  { name: 'Return (heuristic)', value: underwriting.high },
-                  { name: 'Multiple', value: underwriting.multiple * 10 },
-                  { name: 'Risk', value: underwriting.risk === 'Defensive' ? 42 : underwriting.risk === 'Aggressive' ? 84 : 66 },
-                ]}>
-                  <XAxis dataKey="name" tick={{ fill: 'rgba(244,240,232,0.42)', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <BarChart data={underwriting.flows.map((cash, year) => ({ name: 'Y' + year, cash }))}>
+                  <XAxis dataKey="name" tick={{ fill: '#C2B0A1', fontSize: 11 }} />
                   <YAxis hide />
-                  <Tooltip contentStyle={{ background: '#39252D', border: '1px solid rgba(244,240,232,0.12)', borderRadius: 12 }} />
-                  <Bar dataKey="value" fill="#A8BCB7" radius={[6, 6, 0, 0]} />
+                  <Tooltip formatter={(value) => fmtCurrency(Number(value))} contentStyle={{ background: '#39252D' }} />
+                  <Bar dataKey="cash" name="Net equity cash flow" fill="#A8BCB7" />
                 </BarChart>
               </ResponsiveContainer>
+              <details>
+                <summary>Annual cash flows including sale</summary>
+                {underwriting.flows.map((cash, year) => (
+                  <div key={year} style={{display:'flex',justifyContent:'space-between'}}>
+                    <span>Year {year}</span><span>{fmtCurrency(cash)}</span>
+                  </div>
+                ))}
+              </details>
               {[
-                { label: 'Risk Posture', value: underwriting.risk, color: underwriting.risk === 'Defensive' ? '#C2B0A1' : underwriting.risk === 'Aggressive' ? '#63CFA6' : '#A8BCB7' },
+                { label: 'Year 1 NOI', value: fmtCurrency(underwriting.firstNOI), color: '#F4F0E8' },
+                { label: 'Annual interest', value: fmtCurrency(underwriting.interest), color: '#F4F0E8' },
+                { label: 'Year 1 cash on cash', value: ((underwriting.firstNOI - underwriting.interest) / underwriting.equity * 100).toFixed(2) + '%', color: '#F4F0E8' },
                 { label: 'Illustrative Multiple', value: `${underwriting.multiple.toFixed(2)}x`, color: '#F4F0E8' },
-                { label: 'Stabilized NOI', value: fmtCurrency(underwriting.stabilizedNOI), color: '#63CFA6' },
+                { label: 'Forward NOI', value: fmtCurrency(underwriting.forwardNOI), color: '#63CFA6' },
                 { label: 'Exit Value Estimate', value: fmtCurrency(underwriting.exitValue), color: '#C2B0A1' },
-                { label: 'Portfolio Basis', value: fmtCurrency(portfolioValue), color: '#F4F0E8' },
+                { label: 'Initial equity', value: fmtCurrency(underwriting.equity), color: '#F4F0E8' },
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: 14, padding: '13px 0', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
                   <span style={{ color: 'rgba(244,240,232,0.4)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{label}</span>

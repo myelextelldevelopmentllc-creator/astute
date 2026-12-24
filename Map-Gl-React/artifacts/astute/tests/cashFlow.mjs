@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { project, annualIRR } from '../src/lib/cashFlow.ts';
+const close = (x,y) => assert.ok(Math.abs(x-y)<1e-8, x+' versus '+y);
+close(annualIRR([-100,0,121]), .1);
+close(annualIRR([-100,80]), -.2);
+close(annualIRR([-100,10,110]), .1);
+assert.equal(annualIRR([-100,230,-132]),null);
+assert.equal(annualIRR([-100,-10]),null);
+const a={purchasePrice:1000000, renovationBudget:50000, ltv:60, debtRate:5,
+  rent:120000, expenses:30000, vacancy:5, rentGrowth:0, exitCap:8, holdPeriod:1};
+const p=project(a);
+close(p.firstNOI,84000);
+close(p.equity,450000);
+close(p.interest,30000);
+close(p.exitValue,1042500);
+close(p.flows[1],475650);
+close(p.irr,.057);
+close(p.multiple,1.057);
+assert.throws(()=>project({...a,exitCap:0}),RangeError);
+assert.equal(project({...a,holdPeriod:10}).flows.length,11);
+assert.equal(project({...a,ltv:0}).interest,0);
+console.log('15 checks passed');
