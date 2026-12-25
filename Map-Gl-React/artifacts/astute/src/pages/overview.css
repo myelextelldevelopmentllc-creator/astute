@@ -140,58 +140,6 @@ body:has(.overview) {
   background: #38232c;
   color: white;
 }
-.maquette {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 20px;
-  height: clamp(470px, 44vw, 650px);
-  background: radial-gradient(
-    ellipse at 50% 36%,
-    #89555a,
-    #512d38 69%,
-    #3d212c
-  );
-  color: #f4f0e8;
-}
-.maquette:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(30deg, #f4f0e810 0 1px, transparent 1px 35px),
-    repeating-linear-gradient(-30deg, #f4f0e810 0 1px, transparent 1px 35px);
-}
-.stage {
-  position: absolute;
-  inset: 0 0 6%;
-  background: center/contain no-repeat url("/massing.webp");
-}
-.stage:has(canvas) {
-  background: none;
-}
-.maquette figcaption {
-  position: absolute;
-  top: 24px;
-  left: 24px;
-  font-size: 10px;
-}
-.tools {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  gap: 3px;
-  background: #f4f0e8;
-  color: #512d38;
-  border-radius: 12px;
-  padding: 4px;
-  white-space: nowrap;
-}
-.tools button {
-  font-size: 13px;
-  padding: 11px;
-}
 .book {
   border-top: 1px solid #baa99e;
   padding: 36px 0;
@@ -286,6 +234,25 @@ body:has(.overview) .site-footer {
     translate: none;
   }
 }
-.stage {
-  inset: 38px 0 56px;
-}
+.atlas{background:linear-gradient(#361e29,#75404a 54%,#422632 55%);color:#fff4e3;border-radius:18px;overflow:hidden;box-shadow:0 18px 42px #43263224;min-width:0}
+.markets,.readout,.ends,.readout button{display:flex;align-items:center;justify-content:space-between}
+.markets{padding:16px 5% 0;gap:4px}
+.markets button,.readout button{min-height:44px;cursor:pointer;font-size:14px;border-radius:30px}
+.markets button{flex:1}
+.markets button:hover,.readout button:hover{background:#ffffff18}
+.markets button[aria-pressed=true]{background:#f6e8d6;color:#442631}
+.street{width:100%;display:block;animation:arrive .45s ease-out}
+.scenario{background:#422632;padding:8px 6% 22px;font-size:14px}
+.scenario select{width:100%;background:#422632;color:#fff4e3;font-size:16px;min-height:44px;border-bottom:1px solid #ffeddd42;cursor:pointer}
+.readout{padding-top:16px;gap:8px}
+.readout output{display:block;font:500 clamp(34px,4vw,54px)/1.2 var(--font-display);letter-spacing:-.035em}
+.readout button{border:1px solid #fff4e355;gap:7px;padding:0 14px}
+.scenario input{width:100%;accent-color:#f5c28f;height:32px;cursor:ew-resize}
+.ends{font-size:13px}
+.scenario p{font-size:12px;color:#dac9c7;margin-top:14px}
+.atlas :focus-visible{outline:2px solid #ffdc9d;outline-offset:2px}
+.front{padding:clamp(26px,3.6vw,54px) 0}
+.lead h1{font-weight:400;font-family:var(--font-display);font-size:clamp(56px,7.6vw,112px)}
+.nav-link,.nav-command{min-height:44px}
+@media(max-width:500px){.markets button{font-size:12px}.scenario{font-size:13px}.scenario select{font-size:15px}.lead h1 br{display:none}.lead h1 em:before{content:' '}.lead h1{font-size:12vw}.book h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.street{animation:none}.route *{transition:none!important}}
