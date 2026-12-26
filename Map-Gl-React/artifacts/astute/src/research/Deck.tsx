@@ -27,7 +27,7 @@ export default function Deck({asset:x}:{asset:Site}){
  const a=assumptions(x),m=research[x.market]
  const invalid=fields.filter(([k,,lo,hi])=>{const v=edit[k]??String(a[k]);a[k]=Number(v);return !v||!Number.isFinite(a[k])||a[k]<lo||a[k]>hi||(['units','build','area'].includes(k)&&!Number.isInteger(a[k]))})
  const ok=!invalid.length&&a.tax+a.insurance+a.manage+a.maint<100
- const form=<details className="compare controls" open={!ok||undefined}><summary>Adjust program, costs and financing</summary>
+ const form=<details className="compare controls" ><summary>Adjust program, costs and financing</summary>
  <p>Enter costs as percentages of hard cost for soft costs and contingency. Operating ratios apply to income after vacancy. Changes recalculate the deck and exports for this visit.</p>
  <div className="fields budget">{fields.map(([k,l,min,max])=><label key={k}>{l}<input aria-invalid={invalid.some(f=>f[0]===k)} min={min} max={max} type="number" step="any" value={edit[k]??a[k]} onChange={e=>set({...edit,[k]:e.target.value})}/></label>)}</div>
  <button onClick={()=>set({})}>Reset assumptions</button></details>
@@ -62,6 +62,7 @@ export default function Deck({asset:x}:{asset:Site}){
  ['Site and proposed scope',<><h2>{a.units} rental homes in {cities[x.market]}</h2>
  <Lines items={[[ 'Advertised land ask',usd(x.price)],['Broker description',x.zone],['Study area',area+' gross sf'],['Land basis per home',usd(a.price/a.units)]]}/>
  <p>{x.note}</p><p>Unit count and floor area describe a test program. Confirm allowable floor area, current plans, site control and any restrictions before design.</p>
+ {x.address==='2019 Ellington St'&&<p>A <a href="https://www.buildzoom.com/contractor/jg-hollins-investment">public permit index</a> lists two July 2025 permits, 21026360 and 22089365, each valued at $695,000. Confirm both with the city. These are permit values, not bids.</p>}
  <Source to={x.url}>Land listing</Source></>],
  ['Rent and operating case',<><h2>{usd(b.noi)} in stabilized income</h2><p>{usd(a.rent)} monthly per home with {a.vacancy}% vacancy. The starting proxy is the citywide one-bedroom average of {usd(m.rent)} on {m.date}. It does not establish rent at this site.</p>
  <Lines items={operating.map(([k,v])=>[k,usd(v)])}/><p>Expense allowances use income after vacancy. Other expenses include utilities, payroll, administration and repairs. Separately reserve {usd(b.reserve)} annually at stabilization. Verify local tax assessment, premiums and comparable signed leases.</p><Source to={m.rentUrl}>Zillow rental trends</Source></>],
@@ -74,7 +75,7 @@ export default function Deck({asset:x}:{asset:Site}){
  ['Equity cash flow',<><h2>{pct(b.irr)} over {hold} years</h2><p>All initial equity is funded at inception. Lease-up collects 60% of stabilized effective income with full expenses. After stabilization, NOI grows {a.growth}% and reserves grow 3% annually.</p>
  <div className="scroll" tabIndex={0}><table><thead><tr>{cash[0].map(c=><th key={c}>{c}</th>)}</tr></thead><tbody>{cash.slice(1).map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{j<2?v:usd(+v)}</td>)}</tr>)}</tbody></table></div>
  <p>Sale at a {a.exit}% cap on {usd(b.forward)} forward NOI gives {usd(b.salePrice)} before 4% selling costs and {usd(b.rows[b.rows.length-1].balance)} debt payoff. Cash flows are before investor taxes and promote.</p></>],
- ['Stress test and decision',<><h2>{status}</h2><p>{hurdle?'A monthly rent of about '+usd(hurdle)+' per home would bring NPV to zero at 7%, with debt resized.':'No break-even rent was found within the model range.'} This is a required rent, not a forecast.</p>
+ ['Stress test and decision',<><h2>{status}</h2><p>{hurdle?'A monthly rent of about '+usd(hurdle)+' per home would bring NPV to zero at 7%, with debt resized.':'No break-even rent was found within the model range.'} This is the required rent under the scenario.</p>
  <Lines items={[[ 'Yield on cost',pct(b.yieldCost)],['Stabilized value',usd(b.value)],['Value less total cost',usd(b.value-b.cost)],['Base IRR',pct(b.irr)],['Downside IRR',pct(down.irr)],['Downside equity at close',usd(down.equity)],['Downside NPV at 7%',usd(down.npv)]]}/>
  <p>Stress assumes 15% higher hard costs, 10% lower rent, one extra construction year and a one-point cap increase. Loan capacity is recalculated. N/A indicates no unique conventional IRR.</p><p>Obtain site-specific rent comparisons, two independent estimates, a tax review and lender terms. Reprice the land or revise the program if the economics still fall short.</p></>],
  ['Permit preparation',<><h2>Proposed filing brief</h2><p>{name} · {a.units} homes · {area} gross sf</p><p>{m.path}</p>

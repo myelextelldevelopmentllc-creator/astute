@@ -23,7 +23,7 @@ export default function Lab({start=sample,title='Hypothetical acquisition'}:{sta
  const invalid=fields.filter(([k,,lo,hi])=>{const v=values[k]??String(start[k]);a[k]=Number(v);return !v||!Number.isFinite(a[k])||a[k]<lo||a[k]>hi||(['amort','years'].includes(k)&&!Number.isInteger(a[k]))})
  return <section className="pad"><div className="row"><h2>{title}</h2><button onClick={()=>set({})}><RotateCcw size={15}/> Reset</button></div>
  <p>Enter annual income after vacancy, management, taxes, insurance, repairs, utilities and other operating costs. Exclude debt and reserves from NOI. All inputs are scenarios.</p>
- <div className="split"><div className="fields">{fields.map(([k,l,lo,hi,step])=><label key={k}>{l}<input type="number" aria-invalid={invalid.some(f=>f[0]===k)} min={lo} max={hi} step={step} value={values[k]??start[k]} onChange={e=>set({...values,[k]:e.target.value})}/></label>)}</div>
+ <div className="split"><div className="fields">{fields.map(([k,l,lo,hi,step])=><label key={k}>{l}<input type="number" aria-invalid={invalid.some(f=>f[0]===k)} min={lo} max={hi} step={k==='years'||k==='amort'?step:'any'} value={values[k]??start[k]} onChange={e=>set({...values,[k]:e.target.value})}/></label>)}</div>
  <div>{invalid.length?<p role="alert">Check {invalid[0][1]} ({invalid[0][2]} to {invalid[0][3]}). Use whole years.</p>:<Flows a={a}/>}</div></div>
  <p>Monthly fixed-rate amortization. Annual year-end cash flows before investor taxes. Reserves rise 3% annually. Debt coverage uses NOI divided by scheduled annual payments. Changes stay in this session.</p></section>
 }

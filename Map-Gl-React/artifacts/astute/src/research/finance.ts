@@ -1,4 +1,4 @@
-import {acquisitions} from './acquisitions'
+import {acquisitions,reports} from './acquisitions'
 import {sites,research} from './sites'
 import {model,downside,sample,type Inputs} from './model'
 import {annualIRR} from '../lib/cashFlow'
@@ -12,9 +12,11 @@ export const path=(x:Asset|Site)=>('/'+('quoted' in x?'portfolio':'development')
 export function defaults(x:Asset):Inputs{
  const {price,quoted,cap,growth}=x
  const implied=Math.round(price*cap/100)
- const noi=cap?Math.min(quoted||implied,implied):quoted
+ const report=reports[x.address]
+ const listed=cap?Math.min(quoted||implied,implied):quoted
+ const noi=report&&!report.history?Math.min(listed,report.noi):listed
  const net=x.type==='Net lease'
- const capex=Math.round(Math.max(x.units*450,price*(net?.0015:x.type==='Short stay'?.01:.004)))
+ const capex=Math.round(Math.max(x.units*450,price*(net?.0015:.004),report?.history&&report.items.Lawn?3000:0))
  const rehab=Math.round(price*(net?.005:.01))
  return {...sample,price,noi,growth,capex,rehab,exit:100*noi/price}
 }
@@ -22,6 +24,11 @@ export function bid(a:Inputs) {
  // Keep the forward sale, operations, and dollar reserves unchanged as price changes.
  const low=model({...a,price:0}).npv, slope=low-model({...a,price:1000000}).npv
  return slope>0?Math.floor(Math.max(0,low*1000000/slope)):0
+}
+export function minimumIncome(a:Inputs){
+ const zero=model({...a,noi:0}).npv
+ const step=model({...a,noi:100000}).npv-zero
+ return Math.ceil(Math.max(0,-zero*100000/step))
 }
 export const targets=acquisitions.map(asset=>{
  const input=defaults(asset),base=model(input),stress=downside(input)

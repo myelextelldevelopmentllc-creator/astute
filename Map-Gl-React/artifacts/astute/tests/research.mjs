@@ -1,6 +1,6 @@
 // Bundle with esbuild for the same TypeScript resolution used by Vite.
 import assert from 'node:assert/strict'
-import {targets,projects,path,full,build,neededRent,bid} from '../src/research/finance'
+import {targets,projects,path,full,build,neededRent,bid,minimumIncome} from '../src/research/finance'
 import {model} from '../src/research/model'
 import {research} from '../src/research/sites'
 const all=[...targets,...projects]
@@ -28,6 +28,8 @@ for(const {asset,input:a,base:b,limit,stress} of targets){
  assert.ok(stress.npv<b.npv)
  assert.ok(model({...a,price:limit}).npv>=-.01)
  assert.ok(model({...a,price:limit+1}).npv<=.01)
+ const floor=minimumIncome(a)
+ assert.ok(model({...a,noi:floor}).npv>=-.01 && model({...a,noi:floor-1}).npv<=.01)
  const r=a.rate/1200
  const left=b.debt*((1+r)**(a.amort*12)-(1+r)**(a.years*12))/((1+r)**(a.amort*12)-1)
  close(b.rows.at(-1).balance,left)

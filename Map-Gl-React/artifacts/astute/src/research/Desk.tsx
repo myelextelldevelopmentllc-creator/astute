@@ -2,8 +2,9 @@ import {useState} from 'react'
 import {Link,useLocation,useParams,useSearchParams} from 'react-router-dom'
 import {ArrowUpRight,ArrowLeft,Bookmark,Download,MapPin,Printer,X,SlidersHorizontal} from 'lucide-react'
 import {cities,states,usd,pct} from './markets'
-import {targets,projects,path,full,mapLink,keyOf,defaults,type Site,type Asset} from './finance'
+import {targets,projects,path,full,mapLink,keyOf,defaults,minimumIncome,type Site,type Asset} from './finance'
 import {model} from './model'
+import {reports} from './acquisitions'
 import Lab,{download} from './Lab'
 import Deck from './Deck'
 
@@ -42,8 +43,8 @@ export function Desk({land=false}:{land?:boolean}){
  const pins=all.filter(y=>saved.ids.includes(keyOf(y.asset)))
  const summary=tally(m)
  function exportList(){
-  const data=rows.map(y=>[full(y.asset),y.asset.price,...('passes' in y?[y.input.noi,pct(y.stress.irr),y.limit]:[y.input.units,y.base.cost,y.base.noi]),y.base.equity,pct(y.base.irr),y.asset.url,'Preliminary only. Income, costs, availability and terms unverified.'])
-  download('astute-'+(land?'land':'acquisitions'),[['Address','Ask USD',...(land?['Concept homes','Estimated cost','Stabilized NOI']:['Screen NOI','Downside IRR','Price at 7%']), 'Initial equity','Modeled pre-tax equity IRR','Source','Status'],...data])
+  const data=rows.map(y=>[full(y.asset),y.asset.price,...('passes' in y?[y.input.noi,pct(y.stress.irr),y.limit,minimumIncome(y.input),y.input.noi-minimumIncome(y.input),y.asset.quoted||"Implied from cap",reports[y.asset.address]?.src||""]:[y.input.units,y.base.cost,y.base.noi]),y.base.equity,pct(y.base.irr),y.asset.url,'Preliminary only. Income, costs, availability and terms unverified.'])
+  download('astute-'+(land?'land':'acquisitions'),[['Address','Ask USD',...(land?['Concept homes','Estimated cost','Stabilized NOI']:['Screen NOI','Downside IRR','Price at 7%','Minimum NOI at 7%','Year 1 NOI cushion','Listed NOI','Expense source']), 'Initial equity','Modeled pre-tax equity IRR','Source','Status'],...data])
  }
  return <section className="pad">
  <div className="eyebrow">Research desk　/　December 25, 2026</div>
@@ -62,7 +63,7 @@ export function Desk({land=false}:{land?:boolean}){
  <div className="row"><small aria-live="polite">{rows.length} results · USD · modeled pre-tax equity returns</small><small>Bookmark to compare</small></div>
  <div className="ledger legend"><span>Property</span><span>{land?'Homes':'Use'}</span><span>{land?'Land ask':'Asking price'}</span><span>{land?'Est. cost':'Year 1 NOI'}</span><span>Equity IRR</span><span>{land?'Cost / home':'Price at 7%'}</span></div>
  {rows.map(y=>{const x=y.asset;return <div className="record" key={path(x)}><Link className="ledger" state={{from:route+'?'+params.toString()}} to={path(x)}>
- <span><strong>{x.address} <ArrowUpRight size={14}/></strong><small>{market(x)} · {x.zip}{'quoted' in x&&!x.quoted?' · Implied NOI':''}</small></span>
+ <span><strong>{x.address} <ArrowUpRight size={14}/></strong><small>{market(x)} · {x.zip}{'quoted' in x&&!x.quoted?' · Implied NOI':reports[x.address]?' · Expense detail':''}</small></span>
  <span data-label={land?'Homes':'Use'}>{'type' in x?x.type:x.units}</span>
  <span data-label={land?'Land ask':'Asking price'}>{usd(x.price)}</span>
  <span data-label={land?'Est. cost':'Year 1 NOI'}>{'passes'in y?usd(y.input.noi):compact(y.base.cost)}</span>
@@ -79,7 +80,7 @@ function xHasType(x:Asset|Site,key:string){return 'type' in x&&x.type===key}
 function Expenses({asset:x}:{asset:Asset}){
  const [edits,edit]=useState<Record<string,string>>({}),[applied,apply]=useState<number|null>(null)
  const labels=['Scheduled rent','Other income','Vacancy and bad debt','Property taxes','Insurance','Management','Repairs and maintenance','Utilities','Payroll and admin','Other operating costs']
- const val=(k:string)=>edits[k]??(k===labels[0]&&x.gross?String(x.gross):'')
+ const val=(k:string)=>edits[k]??(k===labels[0]&&x.gross&&!reports[x.address]?.history?String(x.gross):'')
  const good=labels.every(k=>val(k)!==''&&+val(k)>=0&&+val(k)<=1e9)
  const net=labels.reduce((s,k,i)=>s+(i<2?1:-1)*+val(k),0)
  const a=defaults(x)
@@ -91,14 +92,23 @@ function Expenses({asset:x}:{asset:Asset}){
  <Lab key={String(applied)} start={{...a,noi:applied??a.noi}} title={applied===null?'Acquisition model':'Rebuilt income model'}/></>
 }
 function Memo({asset:x}:{asset:Asset}){
- const a=defaults(x),t=targets.find(y=>y.asset===x)!,b=model(a)
+ const a=defaults(x),t=targets.find(y=>y.asset===x)!,b=model(a),proof=reports[x.address],floor=minimumIncome(a)
+ const cushion=a.noi-floor
  return <>
  <div className="metrics">{[['Asking price',usd(x.price)],['Screen NOI',usd(a.noi)],['Implied cap rate',pct(a.noi/a.price)],['Five-year equity IRR',pct(b.irr)],['Price at 7%',usd(t.limit)],['Downside IRR',pct(t.stress.irr)]].map(([k,v])=><div key={k}>{k}<strong>{v}</strong></div>)}</div>
  <div className="split note"><div><h3>{t.passes?'Clears the model hurdle':'Below the model hurdle'}</h3><p>{t.passes?'The modeled price cushion is '+usd(t.limit-x.price)+'.':'Asking price exceeds the modeled 7% threshold by '+usd(x.price-t.limit)+'.'} Actual returns remain unverified.</p>
  <small>{x.type}{x.units?' · '+x.units+' residential unit'+(x.units===1?'':'s'):''}</small></div>
- <div><h3>Income evidence</h3><p>The source snapshot was indexed {x.ageText==='today'?'on the review date':x.ageText.replace('ago','before the review').replace('last month','in the preceding month').replace('last week','in the preceding week')}. {x.quoted?'It reported '+usd(x.quoted)+' in annual net operating income. ':'It did not provide a separate income amount in the reviewed excerpt. '}{!x.quoted?'The '+x.cap+'% advertised yield multiplied by the asking price implies '+usd(a.noi)+' in net operating income. This may reflect projected rents.':x.cap?'Using the lower of that amount and the advertised '+x.cap+'% yield times the reviewed ask gives '+usd(a.noi)+'.':'The screening model carries that amount forward.'} {x.gross?'Reported or annualized gross rent of '+usd(x.gross)+' implies a combined '+usd(x.gross-a.noi)+' gap for vacancy and expenses.':''}</p>
+ <div><h3>Income evidence</h3><p>The income source was indexed {x.ageText==='today'?'on the review date':x.ageText.replace('ago','before the review').replace('last month','in the preceding month').replace('last week','in the preceding week')}. {x.quoted?'It reported '+usd(x.quoted)+' in annual net operating income. ':'No separate NOI was available from this source. '}
+ {x.cap?'The advertised '+x.cap+'% yield implies '+usd(Math.round(x.price*x.cap/100))+' at the listed price. ':''}The screen uses {usd(a.noi)}, the lowest applicable figure. Advertised yields may reflect future rents. {x.gross&&!proof?'The annualized gross of '+usd(x.gross)+' leaves a combined '+usd(x.gross-a.noi)+' for vacancy and expenses.':''}</p>
  <p>{x.note}</p><p>Ask for the rent roll, leases, operating ledger, tax bills after transfer, insurance quote, utilities, service contracts and a capital inspection. Review leasing commissions, downtime and tenant improvements separately. <a href="https://mfguide.fanniemae.com/node/4301">Multifamily underwriting reference</a></p></div></div>
- <p>Base case uses the entry yield at resale, {a.growth}% annual NOI growth, {usd(a.rehab)} of initial work and a {usd(a.capex)} first-year capital reserve. These are screening assumptions. The model assumes renewals without interruptions and excludes investor taxes.</p>
+ <section className="callout"><h3>How much can costs rise?</h3>
+ <p>At the asking price, this model needs at least <b>{usd(floor)}</b> of first-year net income for a 7% annual return. A recurring expense increase of more than <b>{usd(cushion)}</b> in year one would take the model below target if it grows with NOI. Financing and exit yield stay fixed.</p>
+ {proof&&<><h3>{proof.history?'Historical comparison':'Published income and costs'}</h3><div className="audit"><div><small>Annual gross or scheduled rent</small><b>{usd(proof.gross)}</b></div><div><small>Operating expenses</small><b>{proof.cost===null?'Undisclosed':usd(proof.cost)}</b></div><div><small>Income before reserves</small><b>{usd(proof.noi)}</b></div></div>
+ {proof.cost!==null&&<p>Gross less operating costs and stated net income leaves {usd(proof.gross-proof.cost-proof.noi)} to reconcile for vacancy or other adjustments.</p>}
+ {Object.keys(proof.items).length>0&&<><small>Selected published amounts · annual dollars · included for comparison only</small><div className="audit lines">{Object.entries(proof.items).map(([k,v])=><div key={k}><small>{k}</small><b>{usd(v)}</b></div>)}</div></>}
+ <p>{proof.reason} <a href={proof.src} target="_blank" rel="noreferrer">Review source ↗</a></p></>}
+ <button onClick={()=>download('diligence-'+keyOf(x),[[full(x),'Request for verification','Status'],['Listing',x.url,'Reconfirm availability'],['Screen NOI',a.noi,'Unverified'],['Minimum annual NOI at 7%',floor,'Calculated'],...(proof?Object.entries(proof.items).map(([k,v])=>[k,v,'Public figure only']):[]),...['Signed rent roll and leases','12-month operating statement and receipts','Delinquency and concessions','Tax bill and expected reassessment','Insurance declarations and renewal quote','Repairs, payroll, utilities and vendor contracts','Management fees','Tenant reimbursements and commissions','Inspection and 5-year capital plan','Zoning and title','Lender term sheet'].map(k=>[k,'','Requested item']),['Site question',x.note,'Open']])}><Download size={15}/> Diligence checklist</button></section>
+ <p>Base case uses the entry yield at resale, {a.growth}% annual NOI growth, {usd(a.rehab)} of initial work and a {usd(a.capex)} first-year capital reserve. Initial work equals {x.type==='Net lease'?'0.5%':'1%'} of price. Reserves use the larger of $450 per home or {x.type==='Net lease'?'0.15%':'0.4%'} of price, with any higher documented allowance retained. The model assumes renewals without interruptions and excludes investor taxes.</p>
  <Expenses asset={x}/></>
 }
 export function Detail(){
