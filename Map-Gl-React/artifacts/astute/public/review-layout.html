@@ -1,0 +1,28 @@
+<!doctype html><meta name="robots" content="noindex"><title>Astute release checks</title><style>body{background:#333;color:white;font:15px system-ui}iframe{border:none;background:white}main{display:flex;gap:20px;align-items:flex-start}output{display:block;white-space:pre-wrap}</style><h1>Release checks</h1><output>Testing layouts…</output><main></main><script>
+const ac=["/portfolio/2371324","/portfolio/2342327","/portfolio/2286243","/portfolio/1703980","/portfolio/2596402","/portfolio/2368075","/portfolio/2227335","/portfolio/2459581","/portfolio/2413250","/portfolio/2200617","/portfolio/2059079","/portfolio/1916778","/portfolio/1164448","/portfolio/2088353","/portfolio/2444303","/portfolio/2492146","/portfolio/2159384","/portfolio/2417352","/portfolio/2324499","/portfolio/2456743","/portfolio/2357577","/portfolio/43399647","/portfolio/41779705","/portfolio/38487187","/portfolio/41779430","/portfolio/2477018","/portfolio/2419834","/portfolio/2627616","/portfolio/1958158","/portfolio/2463024","/portfolio/2518912","/portfolio/2609125","/portfolio/2320185","/portfolio/2320192","/portfolio/1407939","/portfolio/40080362","/portfolio/2234496","/portfolio/43268504","/portfolio/2439214","/portfolio/42278833","/portfolio/2436719","/portfolio/2341866","/portfolio/43029024","/portfolio/43289475","/portfolio/2452205","/portfolio/43070580","/portfolio/2435224","/portfolio/41777576","/portfolio/1737022","/portfolio/2561555"],sites=["/development/2287005","/development/2438088","/development/2468914","/development/1703715","/development/2432279","/development/2085723","/development/2212059","/development/2358808","/development/2438014","/development/1558717","/development/1127161","/development/2569451","/development/2328108","/development/2371503","/development/1729437","/development/2406995","/development/1823333","/development/1218483","/development/2165612","/development/1920195"],fails=[],out=document.querySelector('output'),root=document.querySelector('main')
+let done=0
+async function check(paths,w){
+ const f=document.createElement('iframe');f.width=w;f.height=820;root.append(f)
+ for(const p of paths){
+ await new Promise(r=>{f.onload=r;f.src=p});await new Promise(r=>setTimeout(r,100))
+ const d=f.contentDocument
+ if(!d.querySelector('main h1,main h2'))fails.push([w,p,'missing main'])
+ if(d.body.scrollWidth>w+1)fails.push([w,p,'too wide',d.body.scrollWidth])
+ if(p.startsWith('/development/')){
+ if(d.querySelectorAll('.slide').length!==9)fails.push([p,'missing deck'])
+ if(w===710){for(const sheet of d.styleSheets){if(sheet.href&&sheet.href.startsWith(location.origin)){for(const rule of Array.from(sheet.cssRules)){if(rule.media&&rule.media.mediaText==='print')rule.media.mediaText='all'}}}
+ d.querySelectorAll('.slide').forEach((s,i)=>{if(s.offsetHeight>929||s.scrollWidth>w+1)fails.push([p,i+1,s.offsetHeight,s.scrollWidth])})}
+ }
+ if(p.startsWith('/portfolio/')&&!d.querySelector('.metrics'))fails.push([p,'missing calculations'])
+ if(p==='/portfolio'&&d.querySelectorAll('.record').length!==50)fails.push([w,p,'bad count'])
+ if(p==='/development'&&d.querySelectorAll('.record').length!==20)fails.push([w,p,'bad count'])
+ done++;out.textContent=done+' pages checked • '+fails.length+' issues '+JSON.stringify(fails.slice(0,10))
+ }
+ f.remove()
+}
+async function test(){let shared=['/','/portfolio','/development','/insights','/strategy',ac[0],ac[22],sites[0]]
+ await Promise.all([check(shared,320),check([...shared,...sites],390),check(sites,710),check(ac,1280)])
+ out.textContent+=' • Complete'
+ for(const p of ['/','/portfolio',sites[0]]){let f=document.createElement('iframe');f.width=375;f.height=780;f.src=p;root.append(f)}
+}
+test()</script>
