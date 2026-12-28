@@ -35,7 +35,7 @@ export function basis(x:Asset){
  if(report&&!report.history&&a.noi===report.noi&&a.noi!==x.quoted)return 'Expense source'
  if(x.prior===a.noi)return 'Earlier NOI'
  if(!x.quoted||a.noi<x.quoted)return 'Cap rate estimate'
- return x.proxy?'Net rent proxy':'Reported NOI'
+ return x.contingent?'Proposed lease':x.proxy?'Net rent proxy':'Reported NOI'
 }
 export const targets=acquisitions.map(asset=>{
  const input=defaults(asset),base=model(input),stress=downside(input)
@@ -90,7 +90,7 @@ export function neededRent(a:Plan){
  while(hi-lo>1){const rent=Math.floor((lo+hi)/2);if(build({...a,rent}).npv>=0)hi=rent;else lo=rent}
  return hi
 }
-export const projects=sites.map(asset=>{const input=assumptions(asset);return{asset,input,base:build(input)}})
+export const projects=sites.map(asset=>{const input=assumptions(asset);return{asset,input,base:build(input),rentFloor:neededRent(input),maxHard:costLimit(input)}})
 
 export function costLimit(a:Plan) {
  // Max whole dollars per gross sf for a nonnegative NPV. Re-size debt on each pass.

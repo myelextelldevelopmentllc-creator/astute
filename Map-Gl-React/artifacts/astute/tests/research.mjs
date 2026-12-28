@@ -36,7 +36,7 @@ for(const {asset,input:a,base:b,limit,stress,passes} of targets){
  close(b.rows.at(-1).balance,left)
  close(b.rows.at(-1).sale,b.resale*(1-a.selling/100)-left)
 }
-for(const {input:a,base:b} of projects){
+for(const {input:a,base:b,rentFloor,maxHard} of projects){
  close(b.draws[0].start,b.debt*.1)
  close(b.draws.at(-1).end,b.debt)
  close(b.interest,b.debt*.55*a.construction/100*a.build)
@@ -46,6 +46,8 @@ for(const {input:a,base:b} of projects){
   if(i)close(d.start,b.draws[i-1].end)
  })
  const ceiling=costLimit(a)
+ assert.equal(ceiling,maxHard)
+ assert.equal(rentFloor,neededRent(a))
  if(ceiling===null)assert.ok(build({...a,hard:0}).npv<0)
  else{
   assert.ok(build({...a,hard:ceiling}).npv>=0)
@@ -74,6 +76,7 @@ for(const t of targets){
  const x=t.asset
  if(x.prior)assert.ok(t.input.noi<=x.prior)
  if(basis(x)==='Cap rate estimate')close(t.input.noi,Math.round(x.cap*x.price/100))
+ if(x.contingent)assert.equal(basis(x),'Proposed lease')
  if(x.proxy)assert.equal(basis(x),'Net rent proxy')
  if(x.updatedDays!==null)assert.ok(x.updatedDays>=0)
  close(t.base.equity,t.input.price-t.base.debt+t.input.rehab+t.input.price*t.input.fees/100+t.base.debt*t.input.points/100)
