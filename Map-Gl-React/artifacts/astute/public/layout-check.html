@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Astute · layout checks</title>
+<style>body{background:#dedede;font:14px system-ui;color:#33242a;margin:12px}button{background:white;color:inherit;padding:9px;margin-right:5px;border:1px solid #bbb;border-radius:5px}iframe{border:0;background:white}section{display:flex;gap:16px;flex-wrap:wrap}p{margin:8px 0}</style>
+<div id="nav"></div><section></section>
+<script>
+const frames=[360,390,768].map(w=>{
+ const card=document.createElement('div'), f=document.createElement('iframe'), p=document.createElement('p')
+ f.width=w;f.height=w>=1024?860:800;f.title=w+' pixel screen';card.append(p,f);document.querySelector('section').append(card)
+ f.addEventListener('load',()=>{const doc=f.contentDocument;if(!doc)return;function report(){p.textContent=w+' px · '+doc.title+' · '+(doc.documentElement.scrollWidth>w?'Overflow by '+(doc.documentElement.scrollWidth-w)+'px':'Fits')};new ResizeObserver(report).observe(doc.body);report()});f.src='/development/2438014';return f
+})
+for(const [name,url] of [['Home','/'],['Acquisitions','/portfolio'],['Case','/portfolio/2371324?case=income'],['Development','/development'],['Study','/development/har-2986005'],['Model','/strategy'],['Markets','/insights']]){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>frames.forEach(f=>f.src=url);document.getElementById('nav').append(b)
+}
+</script></html>
