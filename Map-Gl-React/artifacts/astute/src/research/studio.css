@@ -46,3 +46,16 @@
 .scaleBoard .scaleBoard{padding:0 0 24px}.scaleBoard .unitDrawing{max-height:380px}
 @media(max-width:700px){.studioTabs{gap:1px}.studioTabs button{font-size:12px;padding:6px 7px}.drawingField{overflow:auto}.drawingField svg{min-width:560px;max-height:490px}.planTop .links{margin-top:5px}.planTop .links>*{font-size:13px}.calcList>div{gap:12px;font-size:13px}.doors button{font-size:12px}.studioBody .links{flex-wrap:wrap}.wideLook .zoomScroll svg{min-width:820px}.studioBody .unitSwitch select{min-width:0}}
 @media print{.printFloor{break-inside:avoid}.printFloor .unitDrawing{height:350px}.planPrint .elevation{height:245px}.sheetKey{font-size:8pt}}
+.furnishedBoard{padding-top:38px}
+.furnishedBoard .stretch{top:9px;right:10px}
+.pickHome{cursor:pointer}.pickHome:hover>rect:first-of-type{fill:#ffc466}
+.joinery{display:block;width:100%;border-radius:10px;background:#f4efe4;max-height:430px}
+.elevation{background:linear-gradient(#b5c6cb,#efe5d1 68%,#f7dfb7 90%,#bda88a 90%,#736d63)}
+.studio .discrepancy{margin:6px 0 10px;padding:14px 3%}
+.studio .caption{line-height:1.52}
+.planTop .links{flex-wrap:wrap}.planTop select{max-width:100%;font-size:16px}
+.look:not(.wideLook) .zoomScroll{padding-top:38px}
+.look:not(.wideLook) .zoomScroll .unitDrawing{max-height:75vh}
+@media(max-width:600px){.furnishedBoard{padding-top:37px}.studioBody .calcList>div{flex-wrap:wrap}.planTop .links{gap:8px}.drawingField svg{min-width:475px}}
+.contextBox{font-size:14px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.contextBox summary{cursor:pointer;font-weight:600}.contextBox small{display:block;margin-top:8px;color:#645d53}.contextBox .links{margin-top:8px}
+.desktop.sheetKey{border:0}

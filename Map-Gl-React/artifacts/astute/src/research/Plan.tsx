@@ -1,5 +1,5 @@
 import {type Home,type Layout} from './design'
-import {compass,ft,geometry,localX,palette,story} from './drawing'
+import {compass,ellWing,ft,geometry,localX,palette,story} from './drawing'
 const ink='#46372e',linen='#fffcf2',wood='#bb8e67',blue='#5ab9c6'
 function Box({x,y,w,h,c=linen,r=.08}:{x:number;y:number;w:number;h:number;c?:string;r?:number}){
  return <rect x={x} y={y} width={w} height={h} rx={r} fill={c} stroke="#725b4b" strokeWidth=".055"/>
@@ -27,7 +27,41 @@ function Bath({x,y}:{x:number;y:number}){
 function transform(h:Home){
  return 'translate('+(h.mirror?h.width:0)+' '+(h.front?h.depth:0)+') scale('+(h.mirror?-1:1)+' '+(h.front?-1:1)+')'
 }
+function Ellington({h,compact}:{h:Home;compact:boolean}){
+ const w=h.width,depth=h.depth,wing=ellWing(h)
+ const tx=(x:number)=>h.mirror?w-x:x
+ const tags:[number,number,string][]=[[7.8,11.25,'Bed 1'],[5,29.3,'Bed 2'],[16.2,4.6,'Bath 1'],[6,15.6,'Bath 2'],[19.4,11.8,'Kitchen'],[19.4,28.75,'Living'],[26,5.8,'Closet'],[12.31,22.6,'W/D'],[12.35,14.4,'Hall']]
+ return <g>
+ <g transform={h.mirror?'translate('+w+' 0) scale(-1 1)':undefined}>
+ <path d={'M0 0H30.5V'+wing+'H26.5V'+depth+'H0Z'} fill="#e5dfcf"/>
+ <path d={'M0 0h14v12.4H0Zm0 17.9h10.6v6.6H14V'+depth+'H0Z'} fill="#d4b99a"/>
+ <path fill="#cee0d8" d="M14 0h8.6v8.1H14ZM0 12.4h10.6v5.5H0Z"/>
+ <path stroke={ink} strokeWidth=".22" fill="none" d="M14 0v2m0 3v4m0 3v.4H0M10.6 12.4v.4m0 2.7v2.4H0m10.6 0v.38m0 3v3.22h3.4v-12m-3.4 9h3.4M14 8.1h8.6V5m0-3V0M14 24.3v6.2M10.6 24.5v.5m0 3v2.4"/>
+ <path d="M14 2h3a3 3 0 0 1-3 3M14 9h-3a3 3 0 0 0 3 3M10.6 18.28h-3a3 3 0 0 0 3 3M10.6 12.8H7.9a2.7 2.7 0 0 0 2.7 2.7M22.6 2h3a3 3 0 0 1-3 3" stroke={ink} fill="none" strokeWidth=".07"/>
+ <Box x={1} y={1.8} w={8.8} h={7.8} c="#e9dcc3"/><g transform="translate(.3 3.4)"><Bed twin={false} flip/></g>
+ <g transform="translate(.28 20.9)"><Bed twin={false} flip={false}/></g>
+ <Box x={14.23} y={.22} w={5} h={2.5} r={.25}/><Box x={.23} y={12.65} w={2.5} h={5} r={.25}/>
+ <Box x={15.84} y={6.1} w={6.48} h={1.82}/><Box x={5.4} y={16} w={4.9} h={1.7}/>
+ {[17.5,20.6].map(x=><ellipse key={x} cx={x} cy="7" rx=".97" ry=".61" stroke={wood} fill="none" strokeWidth=".06"/>)}
+ <ellipse cx="8" cy="16.9" rx=".97" ry=".61" stroke={wood} fill="none" strokeWidth=".06"/>
+ <ellipse cx="20.8" cy="1.5" rx=".66" ry="1.11" fill={linen}/><ellipse cx="4.1" cy="16.4" rx=".66" ry="1.11" fill={linen}/>
+ <Box x={11.05} y={21.65} w={2.55} h={2.57} c="#c1c1ba"/><Box x={23.1} y={.3} w={6.75} h={1.89} c={wood}/>
+ <Box x={14.28} y={8.26} w={9.5} h={2.03}/><Box x={18.52} y={8.29} w={2.5} h={1.97} c="#594c42"/>
+ <Box x={23.85} y={7.18} w={2.46} h={2.98} c="#aaada4"/>
+ <Box x={14.25} y={13.65} w={8} h={2.45}/><Box x={17.35} y={13.86} w={2.18} h={1.68} c="#c0d1cd"/>
+ {[16.2,19,21.4].map(x=><circle cx={x} cy="16.76" key={x} r=".68" fill={wood}/>)}
+ <Box x={15.5} y={20.45} w={9.5} h={7.5} c="#d4bd9f"/>
+ <Box x={14.25} y={20.5} w={3} h={7} r={.38}/>
+ {[20.8,23,25.2].map(y=><Box key={y} x={15} y={y} w={2} h={2} r={.23}/>)}
+ <Box x={19} y={22} w={2.12} h={4} r={.65}/><Box x={24.8} y={20.85} w={1.35} h={6} c={wood}/>
+ <path d={'M26.5 13.66V'+wing+'H30.5V0H0V'+depth+'H26.5V16.66'} stroke={ink} strokeWidth=".34" fill="none"/>
+ <path d="M26.5 13.66h-3a3 3 0 0 0 3 3" stroke={ink} strokeWidth=".07" fill="none"/>
+ <Window x={9.8} w={3.5}/><g transform={'translate(0 '+depth+')'}><Window x={5.5} w={3.5}/><Window x={17.2} w={6}/></g>
+ </g>
+ {!compact&&tags.map(([x,y,t])=><text key={t} x={tx(x)} y={y} textAnchor="middle" fontSize=".72" fill={ink}>{t}</text>)}</g>
+}
 export function Unit({h,compact=false}:{h:Home;compact?:boolean}){
+ if(h.id===6)return <Ellington h={h} compact={compact}/>
  const {width:w,depth:d}=h
  const {room,rh,living,lw,rooms,center,glass,balcony,service,entry,run,runWidth,narrow,leftEntry}=geometry(h)
  const [wall,metal,oak]=palette(h.id)
@@ -89,8 +123,8 @@ export function Unit({h,compact=false}:{h:Home;compact?:boolean}){
 export function Sheet({id,w,h,extra=0,label,children}:{id:number;w:number;h:number;extra?:number;label:string;children:React.ReactNode}){
  const [n,e,s,a]=compass(id),u=Math.max(1,Math.max(w,h)/47)
  const bar=u>2?20:5
- const xx=w+4.4*u,yy=-extra-3*u
- return <svg className="unitDrawing" role="img" aria-label={label} viewBox={[-4.2*u,-extra-6.8*u,w+12*u,h+2*extra+13*u].join(' ')}>
+ const xx=w+3.8*u,yy=-extra-2.85*u
+ return <svg className="unitDrawing" role="img" aria-label={label} viewBox={[-4.2*u,-extra-6.8*u,w+12*u,h+2*extra+14.2*u].join(' ')}>
  {children}
  <g fontSize={u*1.11} fill={ink} fontFamily="Arial,sans-serif" textAnchor="middle">
  <g transform={'translate('+xx+' '+yy+') scale('+u+')'}>
@@ -100,22 +134,23 @@ export function Sheet({id,w,h,extra=0,label,children}:{id:number;w:number;h:numb
  <text x={w/2} y={-extra-2.73*u}>{ft(w)}</text>
  <text transform={'translate('+(-2.58*u)+' '+h/2+') rotate(-90)'}>{ft(h)}</text>
  <g transform={'translate(0 '+(h+extra+3.4*u)+')'}><path stroke={ink} strokeWidth={u*.18} fill="none" d={'M0 0v'+u*.55+'h'+bar+'v-'+u*.55}/><text x={bar+2*u} y={u*.76}>{bar} ft</text></g>
- <text x={w} y={h+extra+4.2*u} fontSize={u*.84} textAnchor="end">{id===0?'Street south · approx.':'Assumed bearings'}</text>
+ <text x={w} y={h+extra+6*u} fontSize={u*.84} textAnchor="end">{id===0?'Street south · approx.':'Assumed bearings'}</text>
  </g></svg>
 }
 export function Plan({home:h}:{home:Home}){
+ if(h.id===6)return <Sheet id={h.id} w={h.width+4} h={h.depth} label={h.code+' · 2 bed · 2 bath · through layout'}><g transform={h.mirror?'translate(4 0)':undefined}><Unit h={h}/></g></Sheet>
  return <Sheet id={h.id} w={h.width} h={h.depth} extra={h.deck} label={h.code+' · '+h.beds+' bed · '+h.baths+' bath · '+h.sf+' sf'}><Unit h={h}/></Sheet>
 }
-function Stairs({x,y,angle}:{x:number;y:number;angle:number}){
+function Stairs({x,y,angle,central=false}:{x:number;y:number;angle:number;central?:boolean}){
  return <g transform={'translate('+x+' '+y+') '+(angle===1?'translate(16 0) rotate(90)':angle===2?'translate(8.5 16) rotate(180)':'')}>
  <rect width="8.5" height="16" fill="#dbc0a1" stroke={ink} strokeWidth=".19"/>
  {Array.from({length:10},(_,i)=><path key={i} d={'M.25 '+(3.4+i)+'H8.25'} stroke="#856147" strokeWidth=".1"/>)}
  <path d="M2 14V1.5h4.5V14m-1-1 1 1 1-1M4.25 3v10" stroke="#653d2c" strokeWidth=".22" fill="none"/>
- <path d="M.3 16h3.65" stroke="#efe6d4" strokeWidth=".42"/>
+ <path d={central?'M8.5 11.85v3.65':'M.3 16h3.65'} stroke="#efe6d4" strokeWidth=".42"/>
  <text x="4.25" y="8.9" stroke="#dbc0a1" paintOrder="stroke" strokeWidth=".74" fontSize="2.5" fontWeight="bold" textAnchor="middle">S</text></g>
 }
 export function Floor({d,block,level,selected,open}:{d:Layout;block:number;level:number;selected?:Home;open?:(h:Home)=>void}){
- const {homes,H,W,retail,shopX,shopW,shopD,stairs,lift,central}=story(d,level,block)
+ const {homes,H,W,retail,units,shopD,stairs,lift,central,entries}=story(d,level,block)
  const u=Math.max(1,W/65)
  const extra=homes.some(h=>h.deck)?4:0
  const podium=level<=d.parking
@@ -123,19 +158,29 @@ export function Floor({d,block,level,selected,open}:{d:Layout;block:number;level
  const hall=d.id===5?3.4:d.hall
  return <Sheet id={d.id} w={W} h={H} extra={extra} label={'Floor '+level+' · '+homes.length+' homes · '+stairs.length+' stair cores'+(shop?' and retail':'')}>
  <rect width={W} height={H} fill="#e4ded0" stroke={ink} strokeWidth=".35"/>
- {(!shop||central)&&<rect x={0} width={W} y={d.spine} height={hall} fill="#c1d9cf"/>}
+ {d.id!==6&&(!shop||central)&&(!central||level===1)&&<rect x={0} width={W} y={d.spine} height={hall} fill="#c1d9cf"/>}
+ {central&&level>1&&<rect x={0} width={W} y={homes[0].depth} height={homes[1].y-homes[0].depth} fill="#c1d9cf"/>}
  {central&&<rect x={16.5} y={d.spine} width={W-16.5} height={level===1?H-d.spine:Math.max(...homes.map(h=>h.y))-d.spine} fill="#c1d9cf"/>}
- {!central&&d.id!==5&&!shop&&<path d={'M0 '+(d.spine+hall*.5)+'h'+W} stroke="#42685e" strokeWidth=".2" strokeDasharray=".7 .65"/>}
- {shop&&<g>
- {!central&&<rect x={W-d.right} width={d.right} height={H} fill="#c1d9cf"/>}
- <rect x={shopX} y={H-shopD} width={shopW} height={shopD} fill="#ddad8e" stroke={ink} strokeWidth=".22"/>
- <g transform={'translate('+shopX+' '+H+')'}><Window x={.64} w={shopW-1.28} door/>
+ {!central&&d.id!==5&&d.id!==6&&!shop&&<path d={'M0 '+(d.spine+hall*.5)+'h'+W} stroke="#42685e" strokeWidth=".2" strokeDasharray=".7 .65"/>}
+ {shop&&!central&&<rect x={0} width={W} height={H} fill="#c1d9cf"/>}
+ {d.id===5&&<rect x={16} y={d.spine} width={5} height={hall} fill="#c1d9cf"/>}
+ {units.map(({x,w,area},i)=><g key={i}>
+ <rect x={x} y={H-shopD} width={w} height={shopD} fill="#ddad8e" stroke={ink} strokeWidth=".22"/>
+ <g transform={'translate('+x+' '+H+')'}><Window x={.64} w={w-1.28} door/>
  <path d="M1 0v-3.2A3.2 3.2 0 0 1 4.2 0" fill="none" stroke={ink} strokeWidth=".15"/></g>
- <text x={shopX+shopW/2} y={H-shopD/2} fontSize={u*1.7} textAnchor="middle" fill={ink}>Retail</text>
- <text x={shopX+shopW/2} y={H-shopD/2+u*2.4} fontSize={u*1.37} textAnchor="middle" fill={ink}>{+retail.toFixed(2)} sf</text>
- </g>}
+ <text x={x+w/2} y={H-shopD/2} fontSize={u*1.7} textAnchor="middle" fill={ink}>Retail {units.length>1?i+1:''}</text>
+ <text x={x+w/2} y={H-shopD/2+u*2.4} fontSize={u*1.37} textAnchor="middle" fill={ink}>{+area.toFixed(2)} sf</text>
+ </g>)}
  {!homes.length&&!shop&&<text x={W/2} y={H*.3} textAnchor="middle" fontSize={Math.min(W/13,u*2.1)} fill={ink}>{podium?'Parking podium':d.id===3?'Service area':'Lobby'}</text>}
- {stairs.map((st,i)=><Stairs key={i} {...st}/>)}
+ {stairs.map((st,i)=>st.angle===3?<g key={i} transform={'translate('+st.x+' '+st.y+')'}>
+ <rect width="8" height={H-st.y} fill="#c1d9cf"/><rect y="5.9" x=".22" width="3.86" height={H-st.y-5.9} fill="#dbc0a1"/>
+ {Array.from({length:15},(_,k)=><path key={k} stroke={ink} strokeWidth=".09" d={'M.2 '+(5.9+k*.93)+'h3.9'}/>)}
+ <path d="M2 19V6.5m-1 1l1-1 1 1" fill="none" stroke={ink} strokeWidth=".24"/><text x="3.3" y="3.4" fontSize="2.45">S</text>
+ </g>:<Stairs key={i} {...st} central={central}/>)}
+ {entries.map((e,i)=><g key={i} transform={'translate('+e.x+' '+H+')'}><Window x={0} w={e.w} door={e.door}/>
+ {e.door&&!e.loading&&<path d="M0 0v-3a3 3 0 0 1 3 3" stroke={ink} strokeWidth=".12" fill="none"/>}
+ </g>)}
+ {d.id!==6&&!central&&d.id!==5&&level===1&&<path d={'M0 '+(d.spine+hall*.5-1.7)+'v3.4M'+W+' '+(d.spine+hall*.5-1.7)+'v3.4'} stroke="#036879" strokeWidth=".55"/>}
  {lift&&<g transform={'translate('+lift.x+' '+lift.y+')'}><rect width="7.6" height="7.7" fill="#acb8bd" stroke={ink} strokeWidth=".15"/><text x="3.8" y="4.65" fontSize="2.25" textAnchor="middle">L</text></g>}
  {homes.map(h=>{
  const active=h===selected

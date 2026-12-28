@@ -1,4 +1,4 @@
-import {geometry,story,openings,ledge,localX} from '../src/research/drawing'
+import {geometry,ellWing,story,openings,ledge,localX} from '../src/research/drawing'
 import assert from 'node:assert/strict'
 import {designs,studies} from '../src/research/design'
 import {sites} from '../src/research/sites'
@@ -18,12 +18,12 @@ for(const {spec,site,id,homes,floors,footprint,counts,balance,depth,landDepth} o
   const key=path(site)+h.code
   assert.ok(!ids.has(key));ids.add(key)
   assert.ok(h.level<=floors && h.block<spec.blocks)
-  assert.ok(Math.abs(h.width*h.depth-h.sf)<1e-6)
+  assert.ok(Math.abs(h.width*h.depth+(id===6?4*ellWing(h):0)-h.sf)<1e-6)
   const g=geometry(h)
   assert.ok(g.room>=8.8 && g.lw>=8.8,site.address)
   assert.ok(g.runWidth>=8&&h.depth>=23.4,site.address)
   assert.ok(h.width<=spec.span+1e-6&&h.depth<=depth)
-  assert.equal(g.glass.length,h.beds+Number(!g.narrow))
+  assert.equal(g.glass.length,id===6?2:h.beds+Number(!g.narrow))
   for(const o of openings(h)){
     assert.ok(o.x>=h.x&&o.x+o.w<=h.x+h.width)
     if(o.door)assert.ok(h.deck>0&&o.x>=ledge(h).x&&o.x+o.w<=ledge(h).x+ledge(h).w)
@@ -36,11 +36,18 @@ for(const {spec,site,id,homes,floors,footprint,counts,balance,depth,landDepth} o
  }
  for(let level=1;level<=floors;level++){
   for(let block=0;block<spec.blocks;block++){
-   const {W,H,homes:units,stairs,lift,retail,shopX,shopW,shopD}=story(designs[id],level,block)
+   const {W,H,homes:units,stairs,lift,retail,shopX,shopW,shopD,entries,units:shops}=story(designs[id],level,block)
    const rects=units.map(h=>[h.x,h.y,h.width,h.depth,h.code])
+   assert.ok(Math.abs(shops.reduce((n,q)=>n+q.w*shopD,0)-retail)<1e-5)
+   if(id===6)for(const h of units)rects.push([h.mirror?h.x-4:h.x+h.width,0,4,ellWing(h),'rear wing'])
+   for(const e of entries){
+    assert.ok(e.x>=0&&e.x+e.w<=W)
+    for(const h of units)if(h.front&&id!==6)assert.ok(h.x+h.width<=e.x+.0001||h.x>=e.x+e.w-.0001)
+    for(const shop of shops)assert.ok(shop.x+shop.w<=e.x+.0001||shop.x>=e.x+e.w-.0001)
+   }
    if(retail)rects.push([shopX,H-shopD,shopW,shopD,'retail'])
    if(lift)rects.push([lift.x,lift.y,7.6,7.7,'lift'])
-   stairs.forEach(st=>rects.push([st.x,st.y,st.angle===1?16:8.5,st.angle===1?8.5:16,'stair']))
+   stairs.forEach(st=>rects.push([st.x,st.y,st.angle===3?8:st.angle===1?16:8.5,st.angle===3?H-st.y:st.angle===1?8.5:16,'stair']))
    for(const [idx,[x,y,w,h,name]] of rects.entries()){
     assert.ok(x>=-.001&&y>=-.001&&x+w<=W+.001&&y+h<=H+.001,site.address+' '+name)
     for(const [X,Y,A,B,N] of rects.slice(idx+1))assert.ok(x+w<=X+.001||y+h<=Y+.001||X+A<=x+.001||Y+B<=y+.001,site.address+' '+name+' / '+N)
@@ -51,6 +58,9 @@ for(const {spec,site,id,homes,floors,footprint,counts,balance,depth,landDepth} o
  }
 }
 assert.equal(designs[0].floors,12)
+assert.equal(story(designs[6],1,0).homes.reduce((n,h)=>n+h.sf,0),3406)
+assert.deepEqual(story(designs[6],2,0).homes.map(h=>h.code),['A-200','A-201','A-202','A-203'])
+assert.equal(story(designs[10],1,0).units.length,2)
 assert.equal(designs[8].net,25292)
 assert.deepEqual(designs[8].counts,[1,22,2])
 assert.deepEqual(designs[10].counts,[12,4])
