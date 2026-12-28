@@ -1,0 +1,60 @@
+import type {Home,Layout} from './design'
+export const ft=(v:number)=>Number(v.toFixed(2))+'′'
+export const dirs=['N','E','S','W']
+export const streetSide=(id:number)=>[2,0,2,3,2,1,2,1,0,0,3,1,0,3,0,0,2,0,2,1][id]
+export const compass=(id:number)=>[2,3,0,1].map(delta=>dirs[(streetSide(id)+delta)%4])
+export const schemes=[
+ ['#c6ae8f','#805d43','#e6caaa','Natural oak','Bronze','Ivory'],
+ ['#984d37','#462f27','#c69f78','Smoked oak','Graphite','Sand'],
+ ['#e4c7a4','#856347','#edd7b6','Blond oak','Champagne','Pearl'],
+ ['#ae6b50','#514339','#dfbc96','Honey oak','Umber','Clay'],
+ ['#825340','#363631','#c99b72','Walnut','Matte black','Warm gray'],
+ ['#d4cfc0','#524f40','#d6b48d','White oak','Satin nickel','Limestone']
+]
+export const palette=(id:number)=>schemes[[0,1,2,3,4,1,5,0,2,2,4,1,3,5,2,0,3,1,0,4][id]]
+export function geometry(h:Home){
+ const {width:w,depth:d,beds,baths}=h
+ const narrow=h.id===5
+ const room=narrow?w/2:Math.min(11.75,w/(beds+1))
+ const middle=h.split?beds-1:beds
+ const living=narrow?0:room*middle,lw=narrow?10:w-beds*room
+ const rh=narrow?13:Math.min(13.5,Math.max(11.5,d*.44))
+ const rooms=Array.from({length:beds},(_,i)=>i*room+(i>=middle?lw:0))
+ const glass=rooms.map(x=>({x:x+room*.31,w:Math.min(room*.53,5.5),door:false}))
+ const size=h.deck?6:Math.min(7,lw*.6)
+ const center=living+lw/2
+ if(!narrow)glass.push({x:center-size/2,w:size,door:!!h.deck})
+ const balcony=Math.min(10,lw-.65)
+ const service=baths*5.25
+ const leftEntry=![0,1,5].includes(h.id)&&h.style===1&&w-service>=12.8
+ const entry=leftEntry?service+.55:w-3.95
+ const run=leftEntry?service+4.2:service+.15
+ const runWidth=w-service-4.6
+ return {room,rh,living,lw,rooms,glass,center,balcony,entry,run,runWidth,service,narrow,leftEntry}
+}
+export const localX=(h:Home,x:number,w:number)=>h.x+(h.mirror?h.width-x-w:x)
+export const openings=(h:Home)=>geometry(h).glass.map(g=>({...g,x:localX(h,g.x,g.w)}))
+export function ledge(h:Home){
+ const {center,balcony}=geometry(h)
+ return {x:localX(h,center-balcony/2,balcony),w:balcony}
+}
+export function story(d:Layout,level:number,block:number){
+ const {id,depth,spec,W,spine,hall}=d
+ const homes=d.homes.filter(h=>h.level===level&&h.block===block)
+ const H=depth-(id===0&&level>6?15:0)
+ const retail=level===1&&block===0?spec.retail:0
+ const shopX=id===0?0:d.left
+ const shopW=id===0?W-6:W-d.left-d.right
+ const shopD=retail/shopW
+ const central=id===0||id===1
+ const base=central?spec.types[0][2]/W:spine
+ const stairs:{x:number;y:number;angle:number}[]=[]
+ if(central)stairs.push({x:0,y:base+.12,angle:0})
+ else if(id===5)stairs.push({x:0,y:spine+hall-8.5,angle:1})
+ else{
+ if(d.left)stairs.push({x:0,y:spine-16,angle:0})
+ if(d.right)stairs.push({x:W-8.5,y:spine+hall,angle:2})
+ }
+ const lift=central?{x:8.6,y:base+.12}:d.left>12?{x:8.65,y:spine-8}:null
+ return {homes,H,W,retail,shopX,shopW,shopD,stairs,lift,central}
+}

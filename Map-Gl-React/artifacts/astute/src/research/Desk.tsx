@@ -55,7 +55,7 @@ export function Desk({land=false}:{land?:boolean}){
  return <section className="pad">
  <div className="eyebrow">Research desk　/　December 27, 2026</div>
  <div className="row"><h1>{land?'Development':'Acquisitions'}</h1><button disabled={!rows.length} onClick={exportList}><Download size={15}/> Export results</button></div>
- <p>{land?'Explore two projects per city. Open a concept for furnished plans, site constraints, finishes and a rent check. AI exteriors illustrate design intent. Verify approvals and pricing before relying on these studies.':'Test five properties per city against a 7% annual return over five years. Each scenario updates the target prices, returns and cash flows. All net income is unverified.'}</p>
+ <p>{land?'Explore two projects per city. Open a concept for furnished plans, site constraints, finishes and a rent check. Concept elevations use the same windows and balconies as the floor drawings. Verify approvals and pricing before relying on these studies.':'Test five properties per city against a 7% annual return over five years. Each scenario updates the target prices, returns and cash flows. All net income is unverified.'}</p>
  {land?<div className="band"><span>{cities[m]||'All markets'}</span><b>{rows.length} matching sites</b><button aria-pressed={sort==='gap'} onClick={()=>change('sort',sort==='gap'?'':'gap')}>Rank by rent gap</button><span>{above} at 7% or above</span><Link to={'/portfolio'+(m>=0?'?city='+m:'')}>View acquisitions ↗</Link></div>:
  <div className="stressBoard"><div><div className="cases" aria-label="Scenario">{scenarios.map(([id,label])=><Link key={id} to={caseURL(id)} replace aria-current={id===mode?'true':undefined}>{label}</Link>)}</div>
  <div className="explain">{description}</div></div><div className="meter" aria-live="polite">
@@ -81,7 +81,7 @@ export function Desk({land=false}:{land?:boolean}){
  return <article key={path(x)}><Link state={{from:route+'?'+params.toString()}} to={path(x)}>
  <Exterior site={x}/><div className="tileInfo"><small>{market(x)}　·　{x.units} homes</small><h3>{x.address}</h3>
  <div className="tileValues"><span>{x.area.toLocaleString('en-US')} gross sf</span><span>{sort==='gap'?'Rent gap '+pct(rentGap(y)):usd(x.price)+' land'}</span></div>
- <div className="tileAction">{d.counts.length} furnished {d.counts.length===1?'layout':'layouts'} <ArrowUpRight size={16}/></div></div></Link><Pin asset={x} {...saved}/></article>
+ <div className="tileAction">{d.floors} levels · View plans <ArrowUpRight size={16}/></div></div></Link><Pin asset={x} {...saved}/></article>
  })}</div>:<> <div className="ledger legend"><span>Property</span><span>{land?'Homes':'Use'}</span><span>{land?'Land ask':'Asking price'}</span><span>{land?'Est. cost':'Year 1 NOI'}</span><span>Equity IRR</span><span>{column}</span></div>
  {rows.map(y=>{const x=y.asset;return <div className="record" key={path(x)}><Link className="ledger" state={{from:route+'?'+params.toString()}} to={detailLink(x)}>
  <span><strong>{x.address} <ArrowUpRight size={14}/></strong><small>{market(x)} · {x.zip}{'quoted' in x?' · '+basis(x):''}{reports[x.address]?' · Cost detail':''}</small>{'rentFloor' in y&&sort==='gap'&&<small className="rentTarget">{usd(y.input.rent)} → {y.rentFloor===null?'Outside range':usd(y.rentFloor)} / month</small>}</span>

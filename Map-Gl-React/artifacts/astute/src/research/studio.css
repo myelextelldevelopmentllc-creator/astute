@@ -29,3 +29,20 @@
 @media(max-width:600px){.designGallery{grid-template-columns:1fr}.tileInfo h3{min-height:0}.tileValues{font-size:14px}.rentLine{grid-template-columns:1fr 1fr;gap:10px}.rentLine>span{grid-column:auto}.rentLine input{font-size:16px}.studioTabs{gap:3px;justify-content:center}.studioTabs button{font-size:12px;padding:7px 8px}.unitDrawing{padding:3px}.printVisual .stretch{top:3px;right:3px;padding:5px;min-height:34px;width:34px}.scaleBoard{padding:14px}.studio .studyStats{margin:14px 0}.look{width:98vw}}
 @media print{.designGallery{grid-template-columns:1fr 1fr}.designGallery article{break-inside:avoid}.studio{border:0;overflow:visible}.studioTabs,.studioBody,.viewChoice{display:none}.planPrint{display:block;break-after:page;color:#38252e}.planPrint figure{margin:16px 0;break-inside:avoid;display:inline-block;vertical-align:top;width:48%;font-size:10pt}.planPrint .unitDrawing{height:265px}.planPrint p{font-size:10pt}.planPrint svg{print-color-adjust:exact}.planPrint figcaption{text-align:center}}
 .blockModel{display:block;width:100%;height:clamp(240px,32vw,390px)}.orbit{display:flex;align-items:center;gap:16px;font-size:13px;margin:10px 0 16px;font-variant-numeric:tabular-nums}.orbit input{min-width:0;flex:1;accent-color:var(--ink);padding:0}
+
+.elevation{display:block;width:100%;height:auto;background:#eee5d6;border-radius:10px;max-height:570px}
+.designGallery .elevation{border-radius:0;height:auto;aspect-ratio:1.53;max-height:none;background:#ebdfcd}
+.links button[aria-pressed=true],.doors button[aria-pressed=true]{color:white;background:#42303a}
+.studio select{min-height:42px;border:1px solid var(--line);border-radius:8px;background:#fffdf9;padding-inline:10px}
+.planTop,.doors,.sheetKey{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.planTop{justify-content:space-between;margin-bottom:20px}.planTop h2{font-size:34px;margin:7px 0 0}
+.drawingField{background:#f6f1e7;border-radius:10px}.drawingField svg{max-height:630px}
+.floorPick{cursor:pointer}.floorPick:hover .pickFrame{stroke:#963f20;fill:#fbbe584a}
+.sheetKey{font-size:12px;margin:12px 0;gap:8px 14px}.sheetKey small{display:block;flex-basis:100%;font-size:12px}
+.sheetKey span{display:inline-flex;gap:6px;align-items:center}
+.sheetKey b{color:#266e77}.sheetKey i{display:inline-block;background:#c1d9cf;width:13px;height:13px;border:1px solid #cabcae}.sheetKey span:nth-child(6) i{background:#ddad8e}.sheetKey span:nth-child(7) i{background:#e4ded0}
+.doors button{padding:9px 11px;font-size:13px}
+.look.wideLook{width:96vw;max-width:1500px}.look .zoomScroll{overflow:auto;max-height:82vh}.wideLook .zoomScroll svg{max-height:none;min-width:1040px}.zoomScroll .elevation{max-height:80vh}
+.scaleBoard .scaleBoard{padding:0 0 24px}.scaleBoard .unitDrawing{max-height:380px}
+@media(max-width:700px){.studioTabs{gap:1px}.studioTabs button{font-size:12px;padding:6px 7px}.drawingField{overflow:auto}.drawingField svg{min-width:560px;max-height:490px}.planTop .links{margin-top:5px}.planTop .links>*{font-size:13px}.calcList>div{gap:12px;font-size:13px}.doors button{font-size:12px}.studioBody .links{flex-wrap:wrap}.wideLook .zoomScroll svg{min-width:820px}.studioBody .unitSwitch select{min-width:0}}
+@media print{.printFloor{break-inside:avoid}.printFloor .unitDrawing{height:350px}.planPrint .elevation{height:245px}.sheetKey{font-size:8pt}}
