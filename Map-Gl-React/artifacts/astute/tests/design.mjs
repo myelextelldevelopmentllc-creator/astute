@@ -30,6 +30,16 @@ for(const {spec,site,id,homes,floors,footprint,counts,balance,depth,landDepth} o
   }
   assert.equal(g.glass.some(o=>o.door),!!h.deck)
   if(id===0||id===1||id===5)assert.ok(localX(h,g.entry,3)>=16)
+  if(id!==6){
+   assert.ok(g.entry>0&&g.entry+3<h.width)
+   const serviceRects=[...g.bathsAt.map(x=>[x,5.25]),[g.run,g.runWidth],[g.entry,3]]
+   for(const [j,[start,size]] of serviceRects.entries()){
+    assert.ok(start>=0&&start+size<=h.width+.001,h.code)
+    for(const [s,l] of serviceRects.slice(j+1))assert.ok(s+l<=start+.001||start+size<=s+.001,h.code+' service zone')
+   }
+   if(g.island)assert.ok(g.service+6<g.tableX-2.75&&g.tableY-2.75>=g.rh)
+   assert.ok(g.tableX-2.75>=g.service && g.tableY+2.75<h.depth-2.6 && g.tableX+2.75<=h.width-(g.separate?5.25:0))
+  }
   const storyInfo=story(designs[id],h.level,h.block)
   assert.ok(h.x+h.width<=storyInfo.W+1e-6&&h.y+h.depth<=storyInfo.H+1e-6)
   assert.ok(h.front?Math.abs(h.y+h.depth-storyInfo.H)<.001:h.y===0)

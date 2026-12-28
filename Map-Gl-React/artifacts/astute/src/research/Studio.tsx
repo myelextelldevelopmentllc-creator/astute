@@ -157,7 +157,11 @@ function SiteStudy({d}:{d:Layout}){
 export default function Studio({site,changed,apply,rent}:{site:Site;changed:boolean;apply:(n:number)=>void;rent:number}){
  const d=designFor(site),{homes,id,spec,counts}=d, m=research[site.market]
  const [view,show]=useState(0),[at,choose]=useState(0),[values,set]=useState<Record<string,string>>({})
- const home=homes[at],zoom=useRef<HTMLDialogElement>(null)
+ const home=homes[at],zoom=useRef<HTMLDialogElement>(null),root=useRef<HTMLElement>(null)
+ const reveal=()=>requestAnimationFrame(()=>{
+  const tabs=root.current?.querySelector('.studioTabs')
+  if(tabs&&tabs.getBoundingClientRect().top<0)tabs.scrollIntoView({block:'start'})
+ })
  const [applied,flag]=useState(false)
  const options=['Exterior','Furnished plans','Site & zoning','Finishes','Rent check','Building levels','Floor plans']
  const [projected,project]=useState(true)
@@ -169,10 +173,10 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
   const k=homes.findIndex(h=>h.block===b&&h.level===l)
   if(k>=0)choose(k)
  }
- function goHome(h:Home){choose(homes.indexOf(h));setBlock(h.block);setLevel(h.level);face(h.front);show(1);zoom.current?.close()}
+ function goHome(h:Home){choose(homes.indexOf(h));setBlock(h.block);setLevel(h.level);face(h.front);show(1);zoom.current?.close();reveal()}
  function changeView(i:number){
   if(view===1){setBlock(home.block);setLevel(home.level);face(home.front)}
-  show(i)
+  show(i);reveal()
  }
  const floorArt=<Floor d={d} block={block} level={level} selected={home} open={goHome}/>
  const focus=home.block===block&&home.level===level&&(home.front===front||id===6)
@@ -188,11 +192,11 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  })
  const average=schedules.reduce((sum,r,i)=>sum+Number(r.target)*counts[i],0)/homes.length
  const good=schedules.every(s=>s.acceptable)
- const schedule=()=>download('homes-'+keyOf(site),[[full(site),'Illustrative program only · verify against approved drawings'],['Study unit','Block','Floor','Type','Beds','Baths','Proposed sf','Study width ft','Study depth ft','User rent','User gross cap','User utility deduction','Net ceiling','Basis'],...homes.map(h=>{
+ const schedule=()=>download('homes-'+keyOf(site),[[full(site),'Illustrative program only · verify against approved drawings'],['Study unit','Block','Floor','Type','Beds','Baths','Proposed sf','Study width ft','Study depth ft','Plan note','Orientation basis','Study exposure','Window / door widths ft','Balcony width ft','Balcony depth ft','Balcony area sf','User rent','User gross cap','User utility deduction','Net ceiling','Basis'],...homes.map(h=>{
   const r=schedules[h.kind]
-  return [h.code,letter(h.block),h.level,letter(h.kind),h.beds,h.baths,h.sf,h.width,h.depth,r.target,r.gross,r.utility,r.limit??'Unverified',spec.source||site.url]
+  return [h.code,letter(h.block),h.level,letter(h.kind),h.beds,h.baths,h.sf,+h.width.toFixed(3),+h.depth.toFixed(3),id===6?'Width excludes 4 ft closet extension. Area is the floor average.':'Concept rectangle. Verify against approved drawings.',id===0?'Street grid approx.':'Assumed',id===6?'Front + rear':compass(id)[h.front?2:0],(id===6?'Front 3.5 / 6 and rear 3.5':openings(h).map(k=>ft(k.w)).join(' / ')+(id===5?' and sides 6 / 4.2':'')),h.deck?+geometry(h).balcony.toFixed(3):0,h.deck,+(geometry(h).balcony*h.deck).toFixed(2),r.target,r.gross,r.utility,r.limit??'Unverified',spec.source||site.url]
  })])
- return <section className="studio" aria-label="Architectural study">
+ return <section ref={root} className="studio" aria-label="Architectural study">
  <div className="studioTabs">{[0,6,1,5,2,3,4].map(i=><button key={i} aria-pressed={view===i} onClick={()=>changeView(i)}>{options[i]}</button>)}</div>
  {id===19&&<p className="discrepancy"><strong>Open space needs review.</strong> The <a className="source" target="_blank" rel="noreferrer" href={spec.source}>A1.0 concept ↗</a> lists 2.28 acres required and about 1.27 provided. Resolve this 1.01-acre difference with the city before relying on the 120-home plan.</p>}
  {id===6&&<p className="discrepancy"><a className="source" target="_blank" rel="noreferrer" href={spec.source}>Building A · A2.00 ↗</a> informs the floor study. The second building, furniture, window details and unit areas remain assumptions.</p>}
@@ -221,7 +225,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <div className="links"><button aria-pressed={front} onClick={()=>face(true)}>Front</button><button aria-pressed={!front} onClick={()=>face(false)}>Rear</button><button onClick={()=>project(!projected)}>{projected?'Flat elevation':'3D view'}</button>
  {spec.blocks>1&&<select aria-label="Elevation building" value={block} onChange={e=>changeFloor(+e.target.value,level)}>{Array.from({length:spec.blocks},(_,i)=><option key={i} value={i}>Building {letter(i)}</option>)}</select>}
  </div>
- <p className="caption">Building {letter(block)} · {front?'Front':'Rear'} · {ft(d.W)} wide. {focus?'Gold marks '+home.code+'. ':''}Select a window bay to open the corresponding home. Lighting and trees are illustrative.</p>
+ <p className="caption">Building {letter(block)} · {front?'Front':'Rear'} · {ft(d.W)} wide. {focus?'Gold marks '+home.code+'. ':''}{id===5&&front?'This side shows the shared entrance. Open Rear to select an apartment.':'Select an apartment window to open its plan.'} Lighting and trees are illustrative.</p>
  <details className="contextBox" open><summary>Compare the real street</summary>
  <p>{streets[id]}</p>
  <div className="links"><a href={site.url} className="source" target="_blank" rel="noreferrer">Listing &amp; photos ↗</a><a href={location} className="source" target="_blank" rel="noreferrer">Google Maps ↗</a>
@@ -232,7 +236,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <div className="studyStats"><span><b>{site.units}</b>Homes</span><span><b>{num(site.area)}</b>Gross sf</span><span><b>{num(d.net)}</b>Apartment sf</span></div>
  <div className="calcList">{spec.types.map(([beds,baths,sf],i)=><button key={i} onClick={()=>goHome(homes.find(h=>h.kind===i)!)}><span>{counts[i]} × {beds} bed · {baths} bath</span><strong>{num(sf)} sf <ArrowRight size={15}/></strong></button>)}</div>
  <p className="caption">{id===6?'A2.00 informs Building A. B repeats its arrangement by assumption.':id===8?'Unit sizes and counts follow the offering.':id===0||id===10?'Bedroom mix follows the published proposal. Apartment sizes are illustrative.':'Apartment types and areas are proposed.'} Windows and balconies follow the study plans. Dimensions, placement and finishes require independent review. {id===3?'A and B are two unverified wings of one development.':''}</p>
- <button className="primary" onClick={()=>show(6)}>View floor plans <ArrowRight size={15}/></button></div></div>}
+ <button className="primary" onClick={()=>changeView(6)}>View floor plans <ArrowRight size={15}/></button></div></div>}
  {view===1&&<div className="studyGrid"><div className="printVisual furnishedBoard"><Plan home={home}/><button className="stretch" aria-label="Enlarge plan" onClick={()=>zoom.current?.showModal()}><Expand size={18}/></button></div>
  <div><div className="eyebrow">Furnished study　/　{at+1} of {homes.length}</div><h2>Home {home.code}</h2>
  <div className="unitSwitch"><button disabled={!at} aria-label="Previous apartment" onClick={()=>goHome(homes[at-1])}><ArrowLeft size={16}/></button>
@@ -250,7 +254,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <div>Balcony<strong>{home.deck?ft(g.balcony)+' × '+ft(home.deck):'None shown'}</strong></div></>}
  </div><Key d={d}/>
  <p className="caption">Drawn in feet. Queen beds measure 60 × 80 in, twins 39 × 75 in and the sofa 84 × 36 in. {id!==6?'The dining table is about 39 in across. ':''}Entry doors are 36 in wide. Verify clearances, partitions, actual openings and balcony permissions.</p>
- <div className="links"><button onClick={()=>show(3)}>See finishes</button><button onClick={schedule}><Download size={15}/> All homes CSV</button><button onClick={()=>window.print()}><Printer size={15}/> Print with deck</button></div>
+ <div className="links"><button onClick={()=>changeView(3)}>See finishes</button><button onClick={schedule}><Download size={15}/> All homes CSV</button><button onClick={()=>window.print()}><Printer size={15}/> Print with deck</button></div>
  </div></div>}
  {view===5&&<Massing d={d} open={n=>goHome(homes[n])}/>}
  {view===2&&<Evidence d={d}/>}

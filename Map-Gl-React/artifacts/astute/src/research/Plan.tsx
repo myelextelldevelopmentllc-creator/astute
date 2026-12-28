@@ -36,7 +36,7 @@ function Ellington({h,compact}:{h:Home;compact:boolean}){
  <path d={'M0 0H30.5V'+wing+'H26.5V'+depth+'H0Z'} fill="#e5dfcf"/>
  <path d={'M0 0h14v12.4H0Zm0 17.9h10.6v6.6H14V'+depth+'H0Z'} fill="#d4b99a"/>
  <path fill="#cee0d8" d="M14 0h8.6v8.1H14ZM0 12.4h10.6v5.5H0Z"/>
- <path stroke={ink} strokeWidth=".22" fill="none" d="M14 0v2m0 3v4m0 3v.4H0M10.6 12.4v.4m0 2.7v2.4H0m10.6 0v.38m0 3v3.22h3.4v-12m-3.4 9h3.4M14 8.1h8.6V5m0-3V0M14 24.3v6.2M10.6 24.5v.5m0 3v2.4"/>
+ <path stroke={ink} strokeWidth=".22" fill="none" d="M14 0v2m0 3v4m0 3v.4H0M10.6 12.4v.4m0 2.7v2.4H0m10.6 0v.38m0 3v3.22h3.4v-4.25m0-4V12.4M10.6 21.5h3.4M14 8.1h8.6V5m0-3V0M14 24.3v6.2M10.6 24.5v.5m0 3v2.4"/>
  <path d="M14 2h3a3 3 0 0 1-3 3M14 9h-3a3 3 0 0 0 3 3M10.6 18.28h-3a3 3 0 0 0 3 3M10.6 12.8H7.9a2.7 2.7 0 0 0 2.7 2.7M22.6 2h3a3 3 0 0 1-3 3" stroke={ink} fill="none" strokeWidth=".07"/>
  <Box x={1} y={1.8} w={8.8} h={7.8} c="#e9dcc3"/><g transform="translate(.3 3.4)"><Bed twin={false} flip/></g>
  <g transform="translate(.28 20.9)"><Bed twin={false} flip={false}/></g>
@@ -63,16 +63,14 @@ function Ellington({h,compact}:{h:Home;compact:boolean}){
 export function Unit({h,compact=false}:{h:Home;compact?:boolean}){
  if(h.id===6)return <Ellington h={h} compact={compact}/>
  const {width:w,depth:d}=h
- const {room,rh,living,lw,rooms,center,glass,balcony,service,entry,run,runWidth,narrow,leftEntry}=geometry(h)
+ const {bathsAt,separate,island,tableX,tableY,room,rh,living,lw,rooms,center,glass,balcony,service,entry,run,runWidth,narrow}=geometry(h)
  const [wall,metal,oak]=palette(h.id)
  const offset=narrow?16.4:0
- const tableX=narrow?13.5:service+(w-service)*.5+(leftEntry?1.25:-1.25)
- const tableY=narrow?29.5:rh+(d-rh-2.2)*.5
  const secondary=h.beds>1&&w-service>15
  const labels:[number,number,string][]=[]
  rooms.forEach((x,i)=>labels.push([x+room*.43,rh-2.58,'Bed '+(i+1)]))
  labels.push([center,offset+10.72,'Living'],[tableX,tableY+.24,'Dining'],[run+runWidth/2,d-3.16,'Kitchen'])
- for(let j=0;j<h.baths;j++)labels.push([1.55+j*5.25,d-3.38,'Bath'])
+ for(let j=0;j<h.baths;j++)labels.push([1.55+bathsAt[j],d-3.38,'Bath'])
  if(h.deck)labels.push([center,-h.deck/2+.22,ft(balcony)+' × '+ft(h.deck)])
  return <g>
  <g transform={transform(h)}>
@@ -96,10 +94,11 @@ export function Unit({h,compact=false}:{h:Home;compact?:boolean}){
  {[3.3,5.43,7.56].map(y=><Box key={y} x={lw-3.2} y={y} w={2.22} h={2.02} r={.19}/>)}
  <Box x={.31} y={3.45} w={1.26} h={5.4} c={wood}/><Box x={.73} y={3.96} w={.22} h={4.32} c={ink}/>
  <Box x={(lw-2)/2-.72} y={4.33} w={2} h={3.75} r={h.style===2 ? .2 : .97}/>
- <circle cx={1.2} cy={1.25} r=".72" fill="#607653"/>
+ {!h.deck&&<circle cx={1.2} cy={1.25} r=".72" fill="#607653"/>}
  </g>
  {narrow&&<g><g transform="rotate(90)"><Window x={17.7} w={6}/></g><g transform={'translate('+w+' 0) rotate(90)'}><Window x={18.5} w={4.2}/><Box x={17} y={.3} w={6.7} h={2.08} c={wood}/><Box x={19.2} y={2.5} w={2} h={1.75} r={.45}/></g></g>}
- {Array.from({length:h.baths},(_,i)=><Bath key={i} x={i*5.25} y={d-7.2}/>)}
+ {bathsAt.map((x,i)=><Bath key={i} x={x} y={d-7.2}/>)}
+ {separate&&<path stroke={ink} strokeWidth=".2" d={'M'+(w-5.25)+' '+d+'v-7.2'}/>}
  <g transform={'translate('+tableX+' '+tableY+')'}>
  {Array.from({length:secondary?4:2},(_,i)=><g key={i} transform={'rotate('+((secondary?90:180)*i)+')'}><Box x={1.25} y={-.73} w={1.5} h={1.46} c={wall} r={.32}/></g>)}
  <Box x={-1.63} y={-1.63} w={3.26} h={3.26} c="#fff7e9" r={h.style===1 ? .16 : 1.62}/></g>
@@ -109,7 +108,9 @@ export function Unit({h,compact=false}:{h:Home;compact?:boolean}){
  <Box x={2.94} y={.3} w={2.04} h={1.44} c="#b7c1c3"/>
  <Box x={runWidth-2.8} y={.16} w={2.34} h={1.72} c="#413d36"/>
  {[0,1,2,3].map(i=><circle key={i} cx={runWidth-2.22+i%2*1.15} cy={.61+Math.floor(i/2)*.83} fill="none" r=".31" stroke="#fdf6ed" strokeWidth=".06"/>)}</g>
- {h.style===2&&runWidth>11&&d>=26&&<Box x={service+.16} y={d-6.8} w={2} h={4.54} c={linen}/>}
+ {island&&<g transform={'translate('+(service+.55)+' '+(d-8.75)+')'}>
+ <Box x={0} y={0} w={5.45} h={2.63} c="#fff8eb" r={.14}/>
+ {[1.5,3.94].map(x=><circle key={x} cx={x} cy={-.41} r={.62} fill={wood} stroke="#786356" strokeWidth=".06"/>)}</g>}
  {h.beds>1&&!narrow&&d-rh>13.5&&<g transform={'translate(0 '+(rh+.35)+')'}><Box x={.16} y={0} w={2} h={4.5} c={wood}/><Box x={2.3} y={1.24} w={1.6} h={1.85} r={.42} c="#88988b"/></g>}
  <path d={'M'+entry+' '+d+'H0V0H'+w+'V'+d+'H'+(entry+3)} stroke={ink} strokeWidth=".33" fill="none"/>
  <path d={'M'+(entry+3)+' '+d+'v-3a3 3 0 0 0 -3 3'} stroke={ink} strokeWidth=".07" fill="none"/>
@@ -146,7 +147,7 @@ function Stairs({x,y,angle,central=false}:{x:number;y:number;angle:number;centra
  <rect width="8.5" height="16" fill="#dbc0a1" stroke={ink} strokeWidth=".19"/>
  {Array.from({length:10},(_,i)=><path key={i} d={'M.25 '+(3.4+i)+'H8.25'} stroke="#856147" strokeWidth=".1"/>)}
  <path d="M2 14V1.5h4.5V14m-1-1 1 1 1-1M4.25 3v10" stroke="#653d2c" strokeWidth=".22" fill="none"/>
- <path d={central?'M8.5 11.85v3.65':'M.3 16h3.65'} stroke="#efe6d4" strokeWidth=".42"/>
+ <path d={angle===1?'M0 .35v3.35':central?'M8.5 11.85v3.65':'M.3 16h3.65'} stroke="#efe6d4" strokeWidth=".42"/>
  <text x="4.25" y="8.9" stroke="#dbc0a1" paintOrder="stroke" strokeWidth=".74" fontSize="2.5" fontWeight="bold" textAnchor="middle">S</text></g>
 }
 export function Floor({d,block,level,selected,open}:{d:Layout;block:number;level:number;selected?:Home;open?:(h:Home)=>void}){
@@ -188,7 +189,7 @@ export function Floor({d,block,level,selected,open}:{d:Layout;block:number;level
  const key=h.code
  return <g key={key} className={open?'floorPick':''} transform={'translate('+h.x+' '+h.y+')'} onClick={()=>open?.(h)}>
  <title>{h.code+' · '+h.sf+' sf'}</title><Unit h={h} compact/>
- <rect className="pickFrame" width={h.width} height={h.depth} stroke={active?'#984021':'transparent'} fill={active?'#f38b3821':'transparent'} strokeWidth=".55"/>
+ <rect className="pickFrame" x={.46} y={.46} width={h.width-.92} height={h.depth-.92} stroke={active?'#984021':'transparent'} fill={active?'#f38b3821':'transparent'} strokeWidth=".55"/>
  <rect x={h.width/2-2.13*f} y={mid-f} width={4.26*f} height={f*1.55} rx=".29" fill={active?'#873419':'#38272d'}/>
  <text x={h.width/2} y={mid+f*.12} textAnchor="middle" fontSize={f} fill="white">{key}</text>
  </g>

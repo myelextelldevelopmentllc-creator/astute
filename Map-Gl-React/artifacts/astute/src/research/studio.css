@@ -58,4 +58,4 @@
 .look:not(.wideLook) .zoomScroll .unitDrawing{max-height:75vh}
 @media(max-width:600px){.furnishedBoard{padding-top:37px}.studioBody .calcList>div{flex-wrap:wrap}.planTop .links{gap:8px}.drawingField svg{min-width:475px}}
 .contextBox{font-size:14px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.contextBox summary{cursor:pointer;font-weight:600}.contextBox small{display:block;margin-top:8px;color:#645d53}.contextBox .links{margin-top:8px}
-.desktop.sheetKey{border:0}
+.studioTabs{scroll-margin-top:12px}.wideLook .zoomScroll{padding-top:40px}.drawingField{overflow:auto}.wideLook .zoomScroll .unitDrawing{padding-top:4px}

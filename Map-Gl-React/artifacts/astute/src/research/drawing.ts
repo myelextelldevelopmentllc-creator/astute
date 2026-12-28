@@ -27,12 +27,17 @@ export function geometry(h:Home){
  const center=living+lw/2
  if(!narrow&&h.id!==6)glass.push({x:center-size/2,w:size,door:!!h.deck})
  const balcony=Math.min(10,lw-.65)
- const service=baths*5.25
+ const separate=h.style===1&&baths>=2&&h.id!==6
+ const service=(baths-Number(separate))*5.25
+ const bathsAt=Array.from({length:baths},(_,j)=>separate&&j===baths-1?w-5.25:j*5.25)
  const leftEntry=![0,1,5].includes(h.id)&&h.style===1&&w-service>=12.8
  const entry=leftEntry?service+.55:w-3.95
  const run=leftEntry?service+4.2:service+.15
- const runWidth=w-service-4.6
- return {room,rh,living,lw,rooms,glass,center,balcony,entry,run,runWidth,service,narrow,leftEntry}
+ const runWidth=w-baths*5.25-4.6
+ const island=h.style!==1&&d-rh>=15.5&&w-service>=17.25&&h.id!==6&&!narrow
+ const tableX=narrow?13.5:island?service+10.5:service+(w-baths*5.25)*.5+(leftEntry?1.25:-1.25)
+ const tableY=narrow?29.5:island?d-10:rh+(d-rh-2.2)*.5
+ return {separate,bathsAt,island,tableX,tableY,room,rh,living,lw,rooms,glass,center,balcony,entry,run,runWidth,service,narrow,leftEntry}
 }
 export const localX=(h:Home,x:number,w:number)=>h.x+(h.mirror?h.width-x-w:x)
 export function openings(h:Home,front=h.front){

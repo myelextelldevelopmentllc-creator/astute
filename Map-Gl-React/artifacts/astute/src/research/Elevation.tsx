@@ -33,7 +33,7 @@ export function Elevation({d,front=true,block=0,focus,open,perspective=false}:{d
  {Array.from({length:33},(_,j)=><circle key={j} cx={Math.cos(j*2.4)*Math.sqrt(j/33)*.66} cy={-1.56+Math.sin(j*2.4)*Math.sqrt(j/33)*.83} r={.23+j%4*.031} fill={['#3e5142','#5a6846','#718058','#a5a16c','#465b4c'][j%5]} opacity=".86"/>)}</g>
  </defs>
  <rect x={left} y={-top} width={span} height={top+base} fill={ref('sky')}/>
- <circle cx={W*.5-span*.31} cy={-top*.81} r={span*.066} fill="#fff9e8" opacity=".8"/>
+ <circle cx={left+span*.18} cy={-top*.81} r={span*.066} fill="#fff9e8" opacity=".8"/>
  <rect x={left} y={0} width={span} height={base} fill="#bda88a"/><rect x={left} y={base*.4} width={span} height={base*.6} fill="#736d63"/>
  <rect x={left} y={base*.35} width={span} height={base*.06} fill="#e0cdb0"/>
 
@@ -55,7 +55,7 @@ export function Elevation({d,front=true,block=0,focus,open,perspective=false}:{d
  <rect width={W} height={.28} fill={metal} opacity=".63"/>
  <rect width={W} height={1.55} fill={ref('shade')}/>
  {row.map(h=>{
- const balcony=ledge(h),ax=pos(balcony.x,balcony.w)
+ const balcony=ledge(h),balconyX=pos(balcony.x,balcony.w)
  return <g key={h.code} className={open?'pickHome':''} onClick={()=>open?.(h)}><title>{h.code+' · '+h.sf+' sf'}</title>
  <rect x={pos(h.x,h.width)} width={h.width} height={F} fill={focus===h.code?'#ffce74':'transparent'} opacity=".5" stroke="#433124" strokeWidth=".085"/>
  {openings(h,front).map((g,j)=>{
@@ -69,7 +69,7 @@ export function Elevation({d,front=true,block=0,focus,open,perspective=false}:{d
  <path d={'M'+g.w*.5+' 0v'+bh+'M0 1.22H'+g.w} stroke={metal} strokeWidth=".17"/>
  <rect x="-.45" y={bh+.17} width={g.w+.9} height=".3" fill="#e6d3b3"/>
  </g>})}
- {!!h.deck&&<g transform={'translate('+ax+' '+(F-3.58)+')'}>
+ {!!h.deck&&<g transform={'translate('+balconyX+' '+(F-3.58)+')'}>
  <path d={'M0 3.58l'+(-ax*h.deck)+' '+ay*h.deck+'h'+balcony.w+'l'+ax*h.deck+' '+(-ay*h.deck)+'Z'} fill="#e7d0ac"/>
  {perspective&&<path d={'M'+balcony.w+' 3.58V0l'+(-ax*h.deck)+' '+ay*h.deck+'v3.58Z'} stroke={metal} strokeWidth=".14" fill={metal} fillOpacity=".44"/>}
  <g transform={tilt(-h.deck)}><rect width={balcony.w} height="3.52" fill={ref('rail')}/><rect width={balcony.w} height=".22" fill={metal}/>
@@ -92,6 +92,6 @@ export function Elevation({d,front=true,block=0,focus,open,perspective=false}:{d
  {i===floors-1&&<rect x="-.25" y="-.35" width={W+.5} height=".45" fill={metal}/>}
  </g>
  })}
- {[-1,1].map(dir=><use key={dir} href={'#'+uid+'tree'} transform={'translate('+(W/2+dir*span*.464)+' '+(base*.22)+') scale('+(dir*tree*.56)+' '+tree*.72+')'}/>)}
+ {[-1,1].map(dir=><use key={dir} href={'#'+uid+'tree'} transform={'translate('+(left+span/2+dir*span*.464)+' '+(base*.22)+') scale('+(dir*tree*.56)+' '+tree*.72+')'}/>)}
  </svg>
 }
