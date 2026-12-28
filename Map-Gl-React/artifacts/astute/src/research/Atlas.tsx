@@ -10,6 +10,7 @@ const labels:[number,number,'start'|'end'][]=[
  [859,161,'start'],[115,290,'end'],[644,159,'start'],[546,484,'start'],[265,312,'start'],
  [836,252,'start'],[413,491,'end'],[120,400,'end'],[547,354,'start'],[413,357,'end']
 ]
+const shortLabels=['NYC','LA','CHI','HOU','PHX','PHL','SA','SD','DAL','FTW']
 const stateNames=['New York','California','Illinois','Texas','Arizona','Pennsylvania','Texas','California','Texas','Texas']
 const median=(arr:number[])=>{
  const a=arr.slice().sort((x,y)=>x-y),i=Math.floor(a.length/2)
@@ -39,7 +40,7 @@ function Atlas(){
  <rect x={dir==='start'?tx-5:tx-130} y={ty-24} width="135" height="48" fill="transparent"/>
  {active&&<circle cx={x} cy={y} r="16" className="pulse"/>}
  <circle cx={x} cy={y} r={active?8:5.4} stroke="#432332" strokeWidth="2" fill="currentColor"/>
- <text textAnchor={dir} x={tx} y={ty+7} fill="currentColor">{cities[i]}</text>
+ <text textAnchor={dir} x={tx} y={ty+7} fill="currentColor"><tspan className="fullCity">{cities[i]}</tspan><tspan className="shortCity">{shortLabels[i]}</tspan></text>
  </g>})}</svg>
  <div className="atlasFoot" aria-live="polite"><div className="snapshot"><div>Median IRR<b>{pct(item.base)}</b></div><div>Downside median<b>{pct(item.down)}</b></div><div>Lowest ask<b>{compact(item.min)}</b></div></div>
  <div className="row"><Link to={'/portfolio?city='+at}>{item.items.length} acquisitions in {item.city} <ArrowUpRight size={15}/></Link><Link to={'/development?city='+at}>{item.sites.length} sites <ArrowUpRight size={15}/></Link></div></div></article>
@@ -53,6 +54,7 @@ export function Markets({home=false}:{home?:boolean}){
  if(rank)ordered.sort((a,b)=>(b[measure]??-Infinity)-(a[measure]??-Infinity))
  const best=Math.max(.00001,...data.flatMap(d=>[Math.abs(d.base??0),Math.abs(d.down??0),Math.abs(d[measure]??0)]))
  const evidence=targets.filter(t=>reports[t.asset.address])
+ const contingent=targets.filter(t=>t.asset.contingent)
  const proxy=targets.filter(t=>basis(t.asset)==='Net rent proxy')
  const implied=targets.filter(t=>basis(t.asset)==='Cap rate estimate')
  const pass=targets.filter(t=>t.passes).length
@@ -75,7 +77,7 @@ export function Markets({home=false}:{home?:boolean}){
  <div className="reading"><div><div className="eyebrow">Reading the numbers</div><h3>Which deal has the least room for error?</h3><p>At <Link to={path(closest.asset)}>{closest.asset.address}</Link>, a first-year income shortfall above {usd(room)} would put the modeled return below 7%. Test how changes in expenses affect the price you could pay.</p>
  <Link className="source" to="/portfolio?sort=room">Rank by income cushion <MoveRight size={14}/></Link></div>
  <div><div className="eyebrow">Research notes</div><h3>Where the income comes from</h3>
- <p>{targets.length-implied.length-proxy.length} screens use reported net operating income (NOI), {implied.length} infer it from a cap rate and {proxy.length} uses net rent as a proxy. <Link to="/portfolio?only=proof">{evidence.length} have additional operating figures.</Link> None has a verified full expense statement.</p>
+ <p>{targets.length-implied.length-proxy.length-contingent.length} screens use published net operating income (NOI) and {implied.length} use advertised cap rates. The rest depend on {proxy.length} net rent estimate and {contingent.length} proposed lease. <Link to="/portfolio?only=proof">{evidence.length} have additional operating figures.</Link> None has a verified full expense statement.</p>
  <small>July 2025 <a className="source" href={census}>Census estimates</a> · <a className="source" href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">Map boundaries</a></small></div></div>
  </section>
 }
