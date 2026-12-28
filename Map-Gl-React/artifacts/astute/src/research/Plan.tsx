@@ -32,23 +32,36 @@ function Bath({x,y}:{x:number;y:number}){
  <ellipse cx={3.92} cy={3.34} rx=".98" ry=".67" fill={linen} stroke={ink} strokeWidth=".05"/><Block x={4.48} y={2.65} w={.55} h={1.37}/>
  <text x={1.55} y={3.83}>Bath</text></g>
 }
+export function geometry(home:Home){
+ const {width:w,depth:d,beds,baths}=home
+ const narrow=beds===2&&w<27
+ const room=narrow?w/2:Math.min(11,(w-9.7)/beds)
+ const living=narrow?0:room*beds,lw=narrow?10:w-living,h=Math.min(13,d*.45),k=baths*5.25
+ const tableX=narrow?13.5:(w+k)/2-1,tableY=narrow?d-13:(h+d-4)/2
+ return {narrow,room,living,lw,h,k,tableX,tableY}
+}
 export function Plan({home}:{home:Home}){
  const uid=useId(),{width:w,depth:d,beds,baths}=home
- const room=Math.min(11,(w-9.7)/beds),living=room*beds,lw=w-living,h=Math.min(13,d*.45),k=baths*5.25
- const tableX= (w+k)/2-1, tableY=(h+d-4)/2
+ const {narrow,room,living,lw,h,k,tableX,tableY}=geometry(home)
  return <svg className="unitDrawing" role="img" aria-label={'Concept '+home.code+', '+beds+' bedrooms, '+baths+' baths. '+home.sf+' square feet.'} viewBox={[-3,-3.5,w+6,d+7].join(' ')} xmlns="http://www.w3.org/2000/svg">
  <defs><pattern id={uid} width="6" height="1.25" patternUnits="userSpaceOnUse"><rect width="6" height="1.25" fill="#edd7bb"/><path d="M0 0H6M0 .625H6M0 0V.625M3 .625V1.25" stroke="#d4b698" strokeWidth=".036"/></pattern></defs>
  <g fontSize=".83" fontFamily="Arial,sans-serif" textAnchor="middle" fill={ink}>
  <rect width={w} height={d} fill={'url(#'+uid+')'}/>
  <path d={'M'+(w-4)+' '+d+'H0V0H'+w+'V'+d+'h-1'} stroke={ink} strokeWidth=".51" fill="none"/>
  {Array.from({length:beds},(_,i)=><Room key={i} num={i+1} x={i*room} w={room} h={h}/>)}
- <g transform={'translate('+living+' 0)'}><Window x={1.4} w={lw-2.8}/>
+ <g transform={'translate('+living+' '+(narrow?h+3.5:0)+')'}>{narrow?<g transform="rotate(90)"><Window x={1.4} w={lw-2.8}/></g>:<Window x={1.4} w={lw-2.8}/>}</g>
+ <g transform={'translate('+living+' '+(narrow?h+3.5:0)+')'}>
  <Block x={1.15} y={2.22} w={lw-2.2} h={7.25} color="#cab9a0" r={.1}/>
  <Block x={lw-3.27} y={2.15} w={2.85} h={7.23} r={.36}/>
  {[2.65,4.8,6.95].map(y=><Block key={y} x={lw-3.25} y={y} w={2.14} h={2.1} r={.25}/>)}
  <Block x={.48} y={3.2} w={1.22} h={5} color={wood}/><Block x={.87} y={3.7} w={.19} h={4.03} color={ink}/>
  <Block x={(lw-2.35)/2-.46} y={3.9} w={2.34} h={3.75} r={1.15} color="#fbefdd"/>
  <Plant x={1.26} y={1.35}/><text x={lw/2} y={10.61}>Living</text></g>
+ {narrow&&<g transform="translate(20 17) rotate(90)"><Window x={1.5} w={5}/><Block x={.4} y={.4} w={6.7} h={2.1} color={wood}/><Block x={2.6} y={2.7} w={2} h={1.75} r={.5}/><Block x={2.65} y={.85} w={1.9} h={1.1} color="#c5cac6"/><Plant x={8.2} y={1.5}/></g>}
+ {!narrow&&beds>=2&&<g transform={'translate(0 '+(h+.5)+')'}>
+ <Block x={.34} y={0} w={1.92} h={4.75} color={wood}/><Block x={.61} y={1.3} w={1.17} h={2} color="#ccd4cf"/><Block x={2.35} y={1.34} w={1.66} h={1.91} r={.49} color="#a5b3ab"/><text x={2.15} y={5.86}>Desk</text></g>}
+ {beds===3&&<g transform={'translate('+(k+1.05)+' '+(d-9.2)+')'}><Block x={0} y={0} w={6.1} h={2.85} color="#fff7ea"/>
+ {[1.6,4.5].map(x=><circle key={x} cx={x} cy={-.5} r={.78} stroke={ink} strokeWidth=".06" fill={wood}/>)}</g>}
  {Array.from({length:baths},(_,i)=><Bath key={i} x={i*5.25} y={d-7.2}/>)}
  <g transform={'translate('+tableX+' '+tableY+')'}>
  {Array.from({length:beds===1?2:4},(_,i)=><g key={i} transform={'rotate('+((beds===1?180:90)*i)+')'}><Block x={1.3} y={-.77} w={1.47} h={1.54} color="#a46e52" r={.33}/></g>)}

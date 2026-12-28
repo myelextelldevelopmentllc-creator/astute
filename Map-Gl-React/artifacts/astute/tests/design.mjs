@@ -1,3 +1,4 @@
+import {geometry} from '../src/research/Plan'
 import assert from 'node:assert/strict'
 import {designs,studies} from '../src/research/design'
 import {sites} from '../src/research/sites'
@@ -20,6 +21,11 @@ for(const {spec,site,id,homes,floors,footprint,counts,balance,depth,landDepth} o
   assert.ok(Math.abs(h.width*h.depth-h.sf)<1e-6)
   assert.ok(h.width-h.baths*5.25-4.55>9.5)
   assert.ok(h.depth>=25)
+  const g=geometry(h)
+  assert.ok(g.room>=9 && g.lw>=9.6,site.address)
+  assert.ok(g.tableY+2.8<h.depth-2.36 && g.tableX-2.8>g.k)
+  assert.ok(g.narrow?h.depth>39:g.living+g.lw===h.width)
+  assert.ok(h.width<=spec.span&&h.depth<=depth)
  }
  for(let level=1;level<=floors;level++){
   const used=homes.filter(h=>h.level===level).reduce((a,h)=>a+h.sf,0)+(level===1?spec.retail:0)

@@ -12,7 +12,7 @@ const num=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:1})
 export function Exterior({site}:{site:Site}){
  const {id,spec}=designFor(site)
  const index=id%4,group=Math.floor(id/4)
- return <span className="facade"><img src={import.meta.env.BASE_URL+'design/'+group+'.webp'} loading="lazy" alt={'Illustrative exterior for '+spec.name} style={{left:index%2?'-104%':'-1%',top:index<2?'-1%':group===0?'-108%':'-104%'}}/></span>
+ return <span className="facade"><img src={import.meta.env.BASE_URL+'design/'+group+'.webp'} loading="lazy" alt={'Illustrative exterior for '+spec.name} style={{left:index%2?'-104%':'-1%',top:index<2?'-1%':group===0?'-110.5%':'-104%',height:group===0&&index>=2?'211%':undefined}}/></span>
 }
 function Section({d}:{d:Layout}){
  const {id,spec,depth,floors,parking}=d
@@ -31,6 +31,59 @@ function Section({d}:{d:Layout}){
  {Array.from({length:windows},(_,j)=><rect key={j} x={off+dx*(j+.25)} y={y+dy*.24} width={dx*.5} height={dy*.55} fill={i===0&&spec.retail?'#efd8b6':'#584a42'}/>)}
  <text x={depth+pad*.2} y={y+dy*.66} fontSize={Math.min(dy*.52,max/22)} fill="#593138">{count||'–'}</text></g>
  })}</svg>
+}
+function Massing({d,open}:{d:Layout;open:(at:number)=>void}){
+ const {spec,id,homes,depth,landDepth,floors,parking}=d
+ const [floor,pick]=useState(floors)
+ const [angle,turn]=useState(32)
+ const a=angle*Math.PI/180,s=Math.sin(a),c=Math.cos(a)
+ const width=spec.span, lotWidth=spec.width||width,lotDepth=landDepth||depth
+ const height=id===0?117+11/12:floors*10
+ const dz=height/floors,step=id===0&&floor>6?15:0
+ const pad=Math.max(height,lotWidth,lotDepth)*.08
+ const point=(x:number,y:number,z:number)=>[(x*c+y*s),(x*s-y*c)*.46-z*.888].join(',')
+ const rect=(x:number,y:number,z:number,w:number,l:number)=>[point(x,y,z),point(x+w,y,z),point(x+w,y+l,z),point(x,y+l,z)].join(' ')
+ const block=(lotWidth-spec.blocks*width)/(spec.blocks+1)
+ const selected=homes.filter(h=>h.level===floor&&h.block===0)
+ const net=selected.reduce((v,h)=>v+h.sf,0)
+ const shell=floor===1?spec.retail/spec.blocks:0
+ const plate=width*(depth-step)
+ const current=floor<=parking?'Parking podium':shell?(net?'Homes and retail':'Commercial base'):net?'Residential':'Entry and services'
+ const top=lotDepth*c*.46+height*.888
+ const count=landDepth?spec.blocks:1
+ return <div className="studyGrid">
+ <div className="scaleBoard">
+ <div className="eyebrow">{landDepth?'Reported lot · rectangular study':'One building · boundary unverified'}</div>
+ <svg className="blockModel" role="img" aria-label={'Dimensional massing, level '+floor+' highlighted'} viewBox={[-pad,-top-pad,lotWidth*c+lotDepth*s+2*pad,top+lotWidth*s*.46+2*pad].join(' ')}>
+ <polygon points={rect(0,0,0,lotWidth,lotDepth)} stroke="#8a806b" strokeWidth={pad*.03} strokeDasharray={landDepth?undefined:pad*.18} fill={landDepth?'#d6ddc5':'#e4d6be'}/>
+ {Array.from({length:count},(_,index)=>{
+ const x=landDepth?block+index*(width+block):0
+ return <g key={index} stroke="#fff9ef" strokeWidth={pad*.029}>
+ {Array.from({length:floors},(_,i)=>{
+ const y=id===0&&i>=6?15:0,z=i*dz,t=z+dz
+ const active=i===floor-1,upper=i>=floor
+ return <g key={i} opacity={upper ? .1 : 1}>
+ <polygon points={[point(x+width,y,z),point(x+width,depth,z),point(x+width,depth,t),point(x+width,y,t)].join(' ')} fill={active?'#873e2a':'#9b735b'}/>
+ <polygon points={[point(x,y,z),point(x+width,y,z),point(x+width,y,t),point(x,y,t)].join(' ')} fill={active?'#bd6040':'#cfa987'}/>
+ <polygon points={rect(x,y,t,width,depth-y)} fill={active?'#e79b71':'#e7cbaa'}/>
+ </g>
+ })}</g>
+ })}
+ </svg>
+ <label className="orbit">View angle<input aria-label="View angle" type="range" min="5" max="85" value={angle} onChange={e=>turn(+e.target.value)}/>{angle}°</label>
+ <small>Orange shows the selected level. {landDepth?'Lot lines and placement are approximate.':'The base shows the assumed footprint only.'} {id===0?'Height and upper setback follow the resolution. Floor heights are averaged.':'Study height assumes 10 ft per level.'}</small></div>
+ <div><div className="eyebrow">{spec.blocks} {spec.blocks===1?'building':'buildings'} · {floors} levels each</div><h2>{current}</h2>
+ <div className="unitSwitch"><button aria-label="Lower level" disabled={floor===1} onClick={()=>pick(floor-1)}><ArrowLeft size={16}/></button>
+ <select aria-label="Choose a level" value={floor} onChange={e=>pick(+e.target.value)}>{Array.from({length:floors},(_,i)=><option key={i} value={i+1}>Level {i+1} of {floors}</option>)}</select>
+ <button aria-label="Higher level" disabled={floor===floors} onClick={()=>pick(floor+1)}><ArrowRight size={16}/></button></div>
+ <div className="calcList">{[['Level dimensions',num(width)+' × '+num(depth-step)+' ft'],['Study plate per building',num(plate)+' sf'],['Apartment area',num(net)+' sf'],['Commercial area',num(shell)+' sf'],[floor<=parking?'Parking and services':'Remaining area',num(plate-net-shell)+' sf']].map(([k,v])=><div key={k}>{k}<strong>{v}</strong></div>)}</div>
+ {id===0&&<p>Upper floors step back 15 ft above level 6. The area here measures the outer rectangle. See Site &amp; zoning for the separate floor area calculation.</p>}
+ {floor<=parking&&<p>This parking level is outside the budgeted area. Price the podium separately.</p>}
+ <small>This study checks area only. The architect still needs to place the apartments, corridors, stairs and structural supports. {spec.blocks>1?'Figures refer to one typical building.':''}</small>
+ {selected.length>0&&<div className="calcList">{spec.types.map(([b,,sf],i)=>{
+ const group=selected.filter(h=>h.kind===i)
+ return group.length?<button key={i} onClick={()=>open(homes.indexOf(group[0]))}><span>{group.length} × {b} bed · {num(sf)} sf</span><strong>Plan {letter(i)} <ArrowRight size={15}/></strong></button>:null
+ })}</div>}</div></div>
 }
 function Evidence({d}:{d:Layout}){
  const {spec,id,site,net,footprint,depth,landDepth,balance}=d
@@ -61,7 +114,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  const [view,show]=useState(0),[at,choose]=useState(0),[values,set]=useState<Record<string,string>>({})
  const home=homes[at],zoom=useRef<HTMLDialogElement>(null)
  const [applied,flag]=useState(false)
- const options=['Exterior','Furnished plans','Site & zoning','Finishes','Rent check']
+ const options=['Exterior','Furnished plans','Site & zoning','Finishes','Rent check','Building levels']
  const schedules=spec.types.map((_,i)=>{
   const target=values['t'+i]??'',gross=values['g'+i]??'',utility=values['u'+i]??''
   const valid=(v:string)=>v!==''&&Number.isFinite(+v)&&+v>=0&&+v<=100000
@@ -97,6 +150,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <small>Unit IDs, orientation, windows and internal layouts are conceptual. Gross-to-net adjustments, structural grids, clearances and accessible routes need architectural review.</small>
  <div className="links"><button onClick={schedule}><Download size={15}/> All homes CSV</button><button onClick={()=>window.print()}><Printer size={15}/> Print with deck</button></div>
  </div></div>}
+ {view===5&&<Massing d={d} open={n=>{choose(n);show(1)}}/>}
  {view===2&&<Evidence d={d}/>}
  {view===3&&<div className="studyGrid"><img className="interior" src={import.meta.env.BASE_URL+'design/interior.webp'} alt="Shared concept with oak cabinets, quartz worktop, linen sofa and a round table"/>
  <div><div className="eyebrow">Proposed material palette</div><h2>Warm oak &amp; stone</h2><p>{spec.finish}. The shared interior study uses a durable rental finish package.</p>
