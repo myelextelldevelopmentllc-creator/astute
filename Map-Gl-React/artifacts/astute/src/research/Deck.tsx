@@ -1,3 +1,4 @@
+import Studio from './Studio'
 import {useState, useRef, type ReactNode} from 'react'
 import {ArrowRight,ArrowLeft,Printer,Download,FileText} from 'lucide-react'
 import {assumptions,build,full,keyOf,costLimit,neededRent,type Plan,type Site} from './finance'
@@ -31,7 +32,8 @@ export default function Deck({asset:x}:{asset:Site}){
  <p>Enter costs as percentages of hard cost for soft costs and contingency. Operating ratios apply to income after vacancy. Changes recalculate the deck and exports for this visit.</p>
  <div className="fields budget">{fields.map(([k,l,min,max])=><label key={k}>{l}<input aria-invalid={invalid.some(f=>f[0]===k)} min={min} max={max} type="number" step="any" value={edit[k]??a[k]} onChange={e=>set({...edit,[k]:e.target.value})}/></label>)}</div>
  <button onClick={()=>set({})}>Reset assumptions</button></details>
- if(!ok)return <>{form}<p role="alert">{invalid.length?'Check '+invalid[0][1]+' ('+invalid[0][2]+' to '+invalid[0][3]+'). Use whole homes, square feet and years.':'Operating ratios must total less than 100%.'}</p></>
+ const drawings=<Studio site={x} rent={Number.isFinite(a.rent)&&a.rent>0?a.rent:m.rent} changed={x.area!==a.area||x.units!==a.units} apply={value=>set({...edit,rent:String(value)})}/>
+ if(!ok)return <>{drawings}{form}<p role="alert">{invalid.length?'Check '+invalid[0][1]+' ('+invalid[0][2]+' to '+invalid[0][3]+'). Use whole homes, square feet and years.':'Operating ratios must total less than 100%.'}</p></>
  const b=build(a),down=build({...a,hard:a.hard*1.15,exit:a.exit+1,rent:a.rent*.9,build:a.build+1}),hurdle=neededRent(a),ceiling=costLimit(a)
  const id=keyOf(x),name=full(x),area=a.area.toLocaleString('en-US'),hold=a.build+5
  const status=b.npv<0?'Below the 7% hurdle':'Meets the modeled hurdle'
@@ -89,7 +91,7 @@ export default function Deck({asset:x}:{asset:Site}){
  <p>Prepared December 27, 2026. This is a research scenario. Verify all terms before any commitment.</p></>]
  ]
  function move(n:number){go(n);panel.current?.querySelectorAll('.tabs button')[n]?.scrollIntoView({block:'nearest',inline:'nearest'});panel.current?.scrollIntoView({block:'start'})}
- return <><div className="snapshot projectSnapshot" aria-live="polite"><div>Equity IRR<b>{pct(b.irr)}</b></div><div>Rent per home<b>{usd(a.rent)}</b></div><div>Rent at 7%<b>{hurdle?usd(hurdle):'Outside range'}</b></div></div>{form}<div className="buttons tools"><button className="primary" onClick={()=>window.print()}><Printer size={16}/> Print deck / Save PDF</button>
+ return <>{drawings}<div className="snapshot projectSnapshot" aria-live="polite"><div>Equity IRR<b>{pct(b.irr)}</b></div><div>Rent per home<b>{usd(a.rent)}</b></div><div>Rent at 7%<b>{hurdle?usd(hurdle):'Outside range'}</b></div></div>{form}<div className="buttons tools"><button className="primary" onClick={()=>window.print()}><Printer size={16}/> Print deck / Save PDF</button>
  <button onClick={exportModel}><Download size={16}/> Model CSV</button><button onClick={()=>txt('filing-brief-'+id,filing)}>Filing brief</button><button onClick={()=>txt('pricing-request-'+id,request)}>Pricing request</button></div>
  <div ref={panel} className="reader"><div className="tabs tools" aria-label="Investment deck">{slides.map(([t],i)=><button key={t} aria-pressed={i===page} onClick={()=>go(i)}>{i+1} · {t}</button>)}</div>
  <div className="pages" aria-live="polite">{slides.map(([t,body],i)=><article key={t} className={page===i?'slide open':'slide'}><div className="row eyebrow"><span>Astute　/　{t}</span><span>0{i+1} / 09</span></div>{body}
