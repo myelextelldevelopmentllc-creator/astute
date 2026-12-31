@@ -24,4 +24,8 @@ export function model(a:Inputs){
  const multiple=flows.reduce((s,v)=>s+Math.max(0,v),0)/-flows.reduce((s,v)=>s+Math.min(0,v),0)
  return {flows,rows,irr,dscr,equity,npv,resale,forward,debt,multiple}
 }
-export function downside(a:Inputs){return model({...a,noi:a.noi*.9,exit:a.exit+1,growth:0})}
+export function stressed(a:Inputs){
+ // An operating loss must not shrink under stress, nor should a declining property improve.
+ return {...a,noi:a.noi-Math.abs(a.noi)*.1,exit:a.exit+1,growth:a.noi>0?Math.min(0,a.growth):Math.max(0,a.growth)}
+}
+export function downside(a:Inputs){return model(stressed(a))}

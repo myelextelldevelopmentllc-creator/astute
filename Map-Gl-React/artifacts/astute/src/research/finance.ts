@@ -1,6 +1,6 @@
 import {acquisitions,reports} from './acquisitions'
 import {sites,research} from './sites'
-import {model,downside,sample,type Inputs} from './model'
+import {model,downside,stressed,sample,type Inputs} from './model'
 import {annualIRR} from '../lib/cashFlow'
 import {cities,states} from './markets'
 export type Asset=typeof acquisitions[number]
@@ -31,11 +31,12 @@ export function minimumIncome(a:Inputs){
  return Math.ceil(Math.max(0,-zero*100000/step))
 }
 export function basis(x:Asset){
+ if(x.address==='2144 W Heatherbrae Dr')return 'Pro forma only'
  const a=defaults(x),report=reports[x.address]
  if(report&&!report.history&&a.noi===report.noi&&a.noi!==x.quoted)return 'Expense source'
  if(x.prior===a.noi)return 'Earlier NOI'
  if(!x.quoted||a.noi<x.quoted)return 'Cap rate estimate'
- return x.contingent?'Proposed lease':x.proxy?'Net rent proxy':'Reported NOI'
+ return x.contingent?'Proposed lease':x.proxy?'Net rent proxy':'Marketing NOI'
 }
 export const targets=acquisitions.map(asset=>{
  const input=defaults(asset),base=model(input),stress=downside(input)
@@ -104,15 +105,15 @@ export function costLimit(a:Plan) {
  return low
 }
 export const scenarios=[
- ['base','Base','Listed inputs with modeled financing, reserves and growth.'],
+ ['base','Base','Marketing figures with assumed financing, reserves and growth. The downside result stays visible for comparison.'],
  ['income','Lower income','Cut first-year NOI by 5%. Keep the same growth rate and exit cap.'],
  ['debt','Higher rates','Raise the fixed loan rate by one percentage point.'],
  ['stress','Downside','Cut NOI by 10%, hold it flat and raise the exit cap by one point.']
 ]
 export function shifted(a:Inputs,mode:string):Inputs {
- if(mode==='income')return {...a,noi:a.noi*.95}
+ if(mode==='income')return {...a,noi:a.noi-Math.abs(a.noi)*.05}
  if(mode==='debt')return {...a,rate:a.rate+1}
- if(mode==='stress')return {...a,noi:a.noi*.9,exit:a.exit+1,growth:0}
+ if(mode==='stress')return stressed(a)
  return a
 }
 export function scenario(t:typeof targets[number],mode:string){

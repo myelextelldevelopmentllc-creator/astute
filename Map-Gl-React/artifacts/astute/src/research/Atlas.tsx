@@ -1,8 +1,9 @@
+import {commercial as targets} from './planbook'
 import {useState} from 'react'
 import {Link} from 'react-router-dom'
 import {ArrowRight,ArrowUpRight,ChevronLeft,ChevronRight,MapPin,MoveRight} from 'lucide-react'
 import {cities,states,population,census,pct,usd} from './markets'
-import {targets,projects,basis,minimumIncome,path} from './finance'
+import {projects,basis,minimumIncome,path} from './finance'
 import {reports} from './acquisitions'
 import {outlines,spots,mapHeight} from './geometry'
 
@@ -29,7 +30,7 @@ function Atlas(){
  return <article className="atlas" aria-label="Explore ten cities">
  <div className="row top"><label><MapPin size={17}/><select aria-label="Choose a market" value={at} onChange={e=>set(+e.target.value)}>{cities.map((city,i)=><option value={i} key={city}>{city}, {states[i]}</option>)}</select></label>
  <div><button aria-label="Previous city" onClick={()=>set((at+9)%10)}><ChevronLeft size={18}/></button><button aria-label="Next city" onClick={()=>set((at+1)%10)}><ChevronRight size={18}/></button></div></div>
- <svg viewBox={'-18 0 1030 '+mapHeight} className="atlasMap" role="group" aria-label="Select a city to view its five property screens">
+ <svg viewBox={'-18 0 1030 '+mapHeight} className="atlasMap" role="group" aria-label="Select a city to view its commercial screens">
  <defs><pattern id="marks" width="33" height="33" patternUnits="userSpaceOnUse"><circle r="1.5" cx="2" cy="2" fill="#fff1d7" opacity=".19"/></pattern></defs>
  <rect width="1030" height={mapHeight} x="-18" fill="url(#marks)"/>
  {outlines.map(([name,d])=><path key={name} d={d} fill={name===stateNames[at]?'#a76450':stateNames.includes(name)?'#774251':'#573140'} stroke="#ad807a" strokeWidth="1.1"/>)}
@@ -42,10 +43,10 @@ function Atlas(){
  <circle cx={x} cy={y} r={active?8:5.4} stroke="#432332" strokeWidth="2" fill="currentColor"/>
  <text textAnchor={dir} x={tx} y={ty+7} fill="currentColor"><tspan className="fullCity">{cities[i]}</tspan><tspan className="shortCity">{shortLabels[i]}</tspan></text>
  </g>})}</svg>
- <div className="atlasFoot" aria-live="polite"><div className="snapshot"><div>Median IRR<b>{pct(item.base)}</b></div><div>Downside median<b>{pct(item.down)}</b></div><div>Lowest ask<b>{compact(item.min)}</b></div></div>
+ <div className="atlasFoot" aria-live="polite"><div className="snapshot"><div>Projected median IRR<b>{pct(item.base)}</b></div><div>Downside median<b>{pct(item.down)}</b></div><div>Lowest ask<b>{item.items.length?compact(item.min):'N/A'}</b></div></div>
  <div className="row"><Link to={'/portfolio?city='+at}>{item.items.length} acquisitions in {item.city} <ArrowUpRight size={15}/></Link><Link to={'/development?city='+at}>{item.sites.length} sites <ArrowUpRight size={15}/></Link></div></div></article>
 }
-const metrics={base:'Base IRR',down:'Downside IRR',cap:'Entry yield',room:'NOI cushion'}
+const metrics={base:'Base IRR projection',down:'Downside IRR projection',cap:'Entry yield',room:'NOI cushion'}
 type Measure=keyof typeof metrics
 export function Markets({home=false}:{home?:boolean}){
  const [measure,set]=useState<Measure>('base')
@@ -64,27 +65,27 @@ export function Markets({home=false}:{home?:boolean}){
  const room=closest.input.noi-minimumIncome(closest.input)
  return <section className={'pad markets'+(home?' homeMarkets':'')}>
  {!home&&<><div className="eyebrow">US markets　/　December 27, 2026</div><h1>Market comparison</h1><p>Compare the same five-year model across ten cities. Open a city to inspect individual properties and the assumptions behind their returns.</p></>}
- <div className="summary">
- <Link to="/portfolio?only=7"><small>Base case</small><strong>{pass} <i>of {targets.length}</i></strong><span>Reach 7% modeled equity IRR <ArrowUpRight size={15}/></span></Link>
- <Link to="/portfolio?case=stress"><small>Downside case</small><strong>{stress} <i>of {targets.length}</i></strong><span>Still reach 7% under stress <ArrowUpRight size={15}/></span></Link>
- <Link to="/development"><small>Development</small><strong>{projects.length-meets} <i>of {projects.length}</i></strong><span>Fall short at starting rents <ArrowUpRight size={15}/></span></Link>
+ <div className="riskBanner"><span className="reviewFlag">0 verified returns</span><span>Commercial register and development projections only.</span><Link className="source" to="/diligence">Review outstanding evidence ↗</Link></div><div className="summary">
+ <Link to="/portfolio?only=7"><small>Projected base case</small><strong>{pass} <i>of {targets.length}</i></strong><span>Model at least 7% IRR <ArrowUpRight size={15}/></span></Link>
+ <Link to="/portfolio?case=stress"><small>Projected downside</small><strong>{stress} <i>of {targets.length}</i></strong><span>Still reach 7% under stress <ArrowUpRight size={15}/></span></Link>
+ <Link to="/development"><small>Development projection</small><strong>{projects.length-meets} <i>of {projects.length}</i></strong><span>Fall short at starting rents <ArrowUpRight size={15}/></span></Link>
  </div>
  <div className="row"><h2>{home?'Across the markets':'City medians'}</h2><div className="tools"><select aria-label="Comparison measure" value={measure} onChange={e=>set(e.target.value as Measure)}>{Object.entries(metrics).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select><button aria-pressed={rank} onClick={()=>sort(!rank)}>Highest first</button></div></div>
- <p>Each median covers five selected properties. Citywide results may differ. {measure==='room'?'The cushion measures the share of year-one income that could be lost before returns drop below 7%.':measure==='down'?'Downside cuts initial income by 10%, keeps it flat and raises the exit cap one percentage point.':measure==='cap'?'Entry yield divides initial net operating income by asking price.':'Returns assume a five-year hold and 55% financing before investor taxes.'}</p>
+ <p>Medians cover the earlier commercial register only. N/A indicates no commercial records in that city. Citywide results may differ. {measure==='room'?'The cushion measures the share of year-one income that could be lost before returns drop below 7%.':measure==='down'?'Downside cuts initial income by 10%, keeps it flat and raises the exit cap one percentage point.':measure==='cap'?'Entry yield divides initial net operating income by asking price.':'Returns assume a five-year hold and 55% financing before investor taxes.'}</p>
  <div className="directory atlasList">{ordered.map(d=><Link to={'/portfolio?city='+d.i+(measure==='down'?'&case=stress':'')} key={d.city}>
  <span className="place">{d.city} <small>{population[d.i].toLocaleString('en-US')} residents</small></span>
  <span className="range"><span className="mini"><i style={{width:Math.abs(d[measure]??0)/best*100+'%',background:(d[measure]??0)<0?'#ad583e':'#347162'}}/></span>{pct(d[measure])}</span><ArrowUpRight size={16}/></Link>)}</div>
- <div className="reading"><div><div className="eyebrow">Reading the numbers</div><h3>Which deal has the least room for error?</h3><p>At <Link to={path(closest.asset)}>{closest.asset.address}</Link>, a first-year income shortfall above {usd(room)} would put the modeled return below 7%. Test how changes in expenses affect the price you could pay.</p>
+ <div className="reading"><div><div className="eyebrow">Reading the numbers</div><h3>Which deal has the least room for error?</h3><p>At <Link to={path(closest.asset)}>{closest.asset.address}</Link>, a first-year income shortfall above {usd(room)} would put the modeled return below 7%. Check the difference against paid invoices.</p>
  <Link className="source" to="/portfolio?sort=room">Rank by income cushion <MoveRight size={14}/></Link></div>
  <div><div className="eyebrow">Research notes</div><h3>Where the income comes from</h3>
- <p>{targets.length-implied.length-proxy.length-contingent.length} screens use published net operating income (NOI) and {implied.length} use advertised cap rates. The rest depend on {proxy.length} net rent estimate and {contingent.length} proposed lease. <Link to="/portfolio?only=proof">{evidence.length} have additional operating figures.</Link> None has a verified full expense statement.</p>
+ <p>{targets.length-implied.length-proxy.length-contingent.length} screens use unverified marketing figures for net operating income (NOI) and {implied.length} use advertised cap rates. The rest depend on {proxy.length} net rent estimate and {contingent.length} proposed lease. <Link to="/portfolio?only=proof">{evidence.length} have additional operating figures.</Link> None has a verified full expense statement.</p>
  <small>July 2025 <a className="source" href={census}>Census estimates</a> · <a className="source" href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">Map boundaries</a></small></div></div>
  </section>
 }
 export function Home(){
  return <><section className="hero intro"><div><div className="eyebrow"><span className="seal"/>Real estate research　/　US</div>
  <h1>Test the deal.<br/><em>See the risk.</em></h1>
- <p>Compare {targets.length} properties and {projects.length} development sites across ten cities. See which deals reach a 7% return and how easily that can change.</p>
+ <p>Explore commercial property, real estate debt and operating businesses. Test a 20% return against downside cash flows. All decisions remain on hold.</p>
  <div className="buttons"><Link className="primary" to="/portfolio">Acquisitions <ArrowRight size={17}/></Link><Link to="/development">Development <ArrowUpRight size={16}/></Link></div>
- <small>December 27, 2026　·　Modeled returns before tax</small></div><Atlas/></section><Markets home/></>
+ <small>December 31, 2026　·　Modeled returns before tax</small></div><Atlas/></section><Markets home/></>
 }

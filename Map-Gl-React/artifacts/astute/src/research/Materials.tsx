@@ -11,7 +11,7 @@ function Kitchen({home}:{home:Home}){
  const w=houston?12.05:geometry(home).runWidth
  const fridge=houston?w-2.45:.06, stove=houston?4.24:w-2.8
  const start=houston?0:2.6
- const mirror=home.mirror!==home.front
+ const mirror=home.mirror===home.front
  const count=Math.floor((w-2.6)/1.54)
  const panel=(w-2.6)/count
  return <svg viewBox={[-1.1,-.88,w+2.2,11.5].join(' ')} className="joinery" role="img" aria-label={'Proposed kitchen wall, '+ft(w)+' with '+(home.id===8?'shaker':'slab')+' doors'}>

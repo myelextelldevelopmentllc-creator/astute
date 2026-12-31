@@ -86,3 +86,20 @@ export function story(d:Layout,level:number,block:number){
  }
  return {homes,H,W,retail,shopX,shopW,shopD,stairs,lift,central,entries,units}
 }
+
+// Dimensions are model feet. The two dashed strips mark areas for connection
+// review only. No support member, anchorage or loading is sized here.
+export function deckStudy(h:Home){
+ if(!h.deck)return null
+ const {x,w}=ledge(h)
+ return {x,w,depth:h.deck,area:w*h.deck,insets:[.62,w-.62],clearance:'Unverified'}
+}
+export function bedSize(h:Home,index:number){
+ const room=geometry(h).room
+ if(h.id===6)return 'queen'
+ if(index>0&&room<10.6)return 'twin'
+ return room-.25-.165-80/12<2.5?'full':'queen'
+}
+export function coreDepth(d:Layout,floor:ReturnType<typeof story>){
+ return floor.central&&floor.homes.length===2?floor.homes[1].y-floor.homes[0].depth:d.hall
+}

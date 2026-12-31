@@ -8,8 +8,10 @@ import {download} from './Lab'
 import {Plan,Floor,Sheet} from './Plan'
 import type {Home} from './design'
 import {Finish} from './Materials'
+import {StreetContext,StreetLinks} from './StreetContext'
+import {Plot,Balcony,bedLabel} from './Sheets'
 import {Elevation} from './Elevation'
-import {ft,geometry,story,compass,openings,ellWing} from './drawing'
+import {ft,coreDepth,geometry,story,compass,openings,ellWing} from './drawing'
 import './studio.css'
 
 const num=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:1})
@@ -100,7 +102,7 @@ function Evidence({d}:{d:Layout}){
  ['Gross area / land',spec.lot?(site.area/spec.lot).toFixed(2)+'×':'Unknown'],
  ['Per building',num(spec.span)+' × '+num(depth)+' ft']
  ].map(([k,v])=><div key={k}>{k}<strong>{v}</strong></div>)}</div>
- </div><div><div className="eyebrow">Site review · December 28, 2026</div><h3>{spec.zone}</h3>
+ </div><div><div className="eyebrow">Site review · December 29, 2026</div><h3>{spec.zone}</h3>
  <p>{spec.review}</p>
  {id===6&&<a href="https://www.tdlr.texas.gov/TABS/Search/Print/TABS2023026634" className="source" target="_blank" rel="noreferrer">Texas registration ↗</a>}
  {id===3&&<a href="https://la.urbanize.city/post/sola-impact-plans-136-apartments-and-retail-3501-s-crenshaw-boulevard" target="_blank" rel="noreferrer" className="source">Earlier street view and program ↗</a>}
@@ -116,26 +118,26 @@ const streets=[
  "The lot faces West 24th between Sixth and Seventh. The BSA record puts it on the north side. Check the street wall and the upper setback against the filed sheets.",
  "The West 52nd frontage is about 25 feet. Check the heights and openings of the adjoining buildings before setting the side walls.",
  "The broker places the lot at the northwest corner of Vernon and San Pedro. The study faces Vernon. Verify curb cuts and the second street edge.",
- "The earlier application puts the building at the northwest corner of Crenshaw and 36th. The long elevation faces Crenshaw. The final courtyard and the connection between the two wings need drawings.",
+ "The point uses 3519 within the marketed three-address assembly. The earlier application puts the building at the northwest corner of Crenshaw and 36th. The long elevation faces Crenshaw. The final courtyard and the connection between the two wings need drawings.",
  "Check the Thorndale street number and transit frontage against the deed. No specific adjoining buildings have been assumed.",
  "The combined parcel has about 58.58 ft of frontage. The space between buildings and the alley connection are provisional.",
  "The architectural sheet identifies the entry side. The distance from Ellington Street, orientation of the second block and drive aisle are unknown.",
  "This model excludes the adjacent 2109 tract. Verify the Semmes Street frontage and utility access independently.",
- "The public material describes a downtown podium and rooftop terrace. The layout illustrates opening positions. Check the approved elevations and historic review for this frontage.",
+ "The map point uses 1414 N 5th, also identified as 338 E Willetta in the city record. The public material describes a downtown podium and rooftop terrace. The layout illustrates opening positions. Check the approved elevations and historic review for this frontage.",
  "The 20-home sales package includes garages and surface parking. Driveways and garage locations are unresolved.",
  "This is a historic rehabilitation at Germantown and Chelten. Verify the real masonry openings. The study tests two shopfronts and residential floors within a rectangular envelope.",
- "The permit description combines 1638 and 1640. A pin at 1640 alone will not show the full assembly.",
+ "The permit index lists 1638 Ridge. Verify whether the project includes 1640 and identify the shared property line.",
  "This is part of a larger tract. Use the listing map to identify the proposed split. A road search alone cannot locate the building pads.",
  "Check both 204 and 210. Verify existing homes, yard lines and access before assuming replacement is feasible.",
  "The lower shop is oriented toward El Cajon Boulevard. The final frontage, curb access and neighboring heights remain open.",
  "Confirm the number of parcels and locate the four existing homes. The illustration shows only the proposed new apartments.",
  "The principal frontage is on 12th Street. The potential route to the interstate service road needs an easement check.",
- "This offering lacks a confirmed street number. Match the tract to the broker map and recorded boundaries before comparing the street scene.",
+ "The 7100 W Camp Wisdom address is a proxy from a similar listing. The ZIP codes differ and the street number remains unconfirmed. Match the tract to the broker map and recorded boundaries before comparing the street scene.",
  "The listing locates this tract near I-35W and the hospital district. Check the plan set for actual curb cuts and adjacent development.",
  "Compare the 5.068-acre multifamily parcel on the Balch Street plan with the larger tract across the road. The townhouse phase is excluded."
 ]
 function Key({d}:{d:Layout}){
- return <div className="sheetKey"><span><b>W</b> Light blue window</span><span><b>SD</b> Teal slider or storefront</span><span><b>S</b> Stairs</span><span><b>L</b> Lift where shown</span><span><i/> Common circulation</span><span><i/> Shop</span><span><i/> Unassigned</span><span>Arcs show door swings</span><small>Dimensions in feet. Study front at bottom. {d.id===0?'West 24th is south of the lot. The street grid is angled.':'Bearings are provisional. Verify the street edge and true north.'}</small></div>
+ return <div className="sheetKey"><span><b>W</b> Light blue window</span><span><b>SD</b> Teal slider, entry or shopfront</span><span><b>S</b> Stairs</span><span><b>L</b> Lift where shown</span><span><i/> Common circulation</span><span><i/> Shop</span><span><i/> Unassigned</span><span>Arcs show door swings</span><span className="connKey">Red dashes · possible balcony connections</span><small>Dimensions in feet. Study front at bottom. Structural supports and permitted projections are unverified. {d.id===0?'West 24th is south of the lot. The street grid is angled.':'Bearings are provisional. Verify the street edge and true north.'}</small></div>
 }
 function SiteStudy({d}:{d:Layout}){
  const {landDepth,spec,W,depth,id}=d
@@ -156,14 +158,14 @@ function SiteStudy({d}:{d:Layout}){
 
 export default function Studio({site,changed,apply,rent}:{site:Site;changed:boolean;apply:(n:number)=>void;rent:number}){
  const d=designFor(site),{homes,id,spec,counts}=d, m=research[site.market]
- const [view,show]=useState(0),[at,choose]=useState(0),[values,set]=useState<Record<string,string>>({})
+ const [view,show]=useState(2),[at,choose]=useState(0),[values,set]=useState<Record<string,string>>({})
  const home=homes[at],zoom=useRef<HTMLDialogElement>(null),root=useRef<HTMLElement>(null)
  const reveal=()=>requestAnimationFrame(()=>{
   const tabs=root.current?.querySelector('.studioTabs')
   if(tabs&&tabs.getBoundingClientRect().top<0)tabs.scrollIntoView({block:'start'})
  })
  const [applied,flag]=useState(false)
- const options=['Exterior','Furnished plans','Site & zoning','Finishes','Rent check','Building levels','Floor plans']
+ const options=['Elevations','Furnished plans','Site & zoning','Finishes','Rent check','Building levels','Floor plans','Street context']
  const [projected,project]=useState(true)
  const [block,setBlock]=useState(0),[level,setLevel]=useState(1),[front,face]=useState(true)
  const floor=story(d,level,block)
@@ -181,7 +183,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  const floorArt=<Floor d={d} block={block} level={level} selected={home} open={goHome}/>
  const focus=home.block===block&&home.level===level&&(home.front===front||id===6)
  const exterior=<Elevation d={d} perspective={projected} open={goHome} front={front} block={block} focus={focus?home.code:undefined}/>
- const location='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(full(site))
+
 
  const schedules=spec.types.map((_,i)=>{
   const target=values['t'+i]??'',gross=values['g'+i]??'',utility=values['u'+i]??''
@@ -192,29 +194,34 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  })
  const average=schedules.reduce((sum,r,i)=>sum+Number(r.target)*counts[i],0)/homes.length
  const good=schedules.every(s=>s.acceptable)
- const schedule=()=>download('homes-'+keyOf(site),[[full(site),'Illustrative program only · verify against approved drawings'],['Study unit','Block','Floor','Type','Beds','Baths','Proposed sf','Study width ft','Study depth ft','Plan note','Orientation basis','Study exposure','Window / door widths ft','Balcony width ft','Balcony depth ft','Balcony area sf','User rent','User gross cap','User utility deduction','Net ceiling','Basis'],...homes.map(h=>{
+ const schedule=()=>download('homes-'+keyOf(site),[[full(site),'On hold · schematic study only · verify against approved drawings'],['Study unit','Block','Floor','Type','Beds','Baths','Proposed sf','Study width ft','Study depth ft','Plan note','Orientation basis','Study exposure','Window / door widths ft','Balcony width ft','Balcony depth ft','Balcony area sf','Projection and structure','Modeled beds (inches)','User rent','User gross cap','User utility deduction','Net ceiling','Basis'],...homes.map(h=>{
   const r=schedules[h.kind]
-  return [h.code,letter(h.block),h.level,letter(h.kind),h.beds,h.baths,h.sf,+h.width.toFixed(3),+h.depth.toFixed(3),id===6?'Width excludes 4 ft closet extension. Area is the floor average.':'Concept rectangle. Verify against approved drawings.',id===0?'Street grid approx.':'Assumed',id===6?'Front + rear':compass(id)[h.front?2:0],(id===6?'Front 3.5 / 6 and rear 3.5':openings(h).map(k=>ft(k.w)).join(' / ')+(id===5?' and sides 6 / 4.2':'')),h.deck?+geometry(h).balcony.toFixed(3):0,h.deck,+(geometry(h).balcony*h.deck).toFixed(2),r.target,r.gross,r.utility,r.limit??'Unverified',spec.source||site.url]
+  return [h.code,letter(h.block),h.level,letter(h.kind),h.beds,h.baths,h.sf,+h.width.toFixed(3),+h.depth.toFixed(3),id===6?'Width excludes 4 ft closet extension. Area is the floor average.':'Concept rectangle. Verify against approved drawings.',id===0?'Street grid approx.':'Assumed',id===6?'Front + rear':compass(id)[h.front?2:0],(id===6?'Front 3.5 / 6 and rear 3.5':openings(h).map(k=>ft(k.w)).join(' / ')+(id===5?' and sides 6 / 4.2':'')),h.deck?+geometry(h).balcony.toFixed(3):0,h.deck,+(geometry(h).balcony*h.deck).toFixed(2),h.deck?'Unverified · engineer review required':id===0?'Ground-floor condition unresolved':'None shown',Array.from({length:h.beds},(_,i)=>bedLabel(h,i)).join(' / '),r.target,r.gross,r.utility,r.limit??'Unverified',spec.source||site.url]
  })])
  return <section ref={root} className="studio" aria-label="Architectural study">
- <div className="studioTabs">{[0,6,1,5,2,3,4].map(i=><button key={i} aria-pressed={view===i} onClick={()=>changeView(i)}>{options[i]}</button>)}</div>
+ <div className="studioTabs">{[2,7,0,6,1,5,3,4].map(i=><button key={i} aria-pressed={view===i} onClick={()=>changeView(i)}>{options[i]}</button>)}</div>
  {id===19&&<p className="discrepancy"><strong>Open space needs review.</strong> The <a className="source" target="_blank" rel="noreferrer" href={spec.source}>A1.0 concept ↗</a> lists 2.28 acres required and about 1.27 provided. Resolve this 1.01-acre difference with the city before relying on the 120-home plan.</p>}
  {id===6&&<p className="discrepancy"><a className="source" target="_blank" rel="noreferrer" href={spec.source}>Building A · A2.00 ↗</a> informs the floor study. The second building, furniture, window details and unit areas remain assumptions.</p>}
  {changed&&<p className="discrepancy">The model size or home count has changed. Drawings remain tied to the original {site.units} homes and {num(site.area)} gross sf.</p>}
+ {id===0&&<p className="discrepancy"><b>Balcony count unresolved.</b> The applicant described 23 homes with balconies. The plans show 22 on levels 2–12. Confirm the ground-floor condition on the approved sheets.</p>}
  <div className="studioBody">
+ <div hidden={view!==7}>{<StreetContext d={d} block={block} pick={b=>changeFloor(b,level)} context={streets[id]}/>}</div>
  {view===6&&<div className="buildingSheet">
  <div className="planTop"><div><div className="eyebrow">Building {letter(block)}　/　Level {level}</div><h2>{floor.homes.length?floor.homes.length+' '+(floor.homes.length===1?'home':'homes')+(floor.retail?' + retail':''):floor.retail?'Retail & access':level<=d.parking?'Parking podium':'Entry & services'}</h2></div>
  <div className="links">
  {spec.blocks>1&&<select aria-label="Select building" value={block} onChange={e=>changeFloor(+e.target.value,level)}>{Array.from({length:spec.blocks},(_,i)=><option key={i} value={i}>Building {letter(i)}</option>)}</select>}
  <select aria-label="Floor level" value={level} onChange={e=>changeFloor(block,+e.target.value)}>{Array.from({length:d.floors},(_,i)=><option key={i} value={i+1}>Level {i+1} of {d.floors}</option>)}</select><button onClick={()=>zoom.current?.showModal()}><Expand size={16}/> Enlarge floor</button></div></div>
  <div className="drawingField">{floorArt}</div>
+ <div className="links"><Plot d={d} block={block} level={level}/><Plot d={d} block={block} level={level} all/><button onClick={schedule}><Download size={15}/> Home schedule</button></div>
+ <p className="plotText">Open the downloaded sheets in a browser. Print on 36 × 24 in paper at 100% with headers off. Check the scale bar.</p>
  <Key d={d}/>
  {floor.homes.length>0&&<><p>Choose a home to see its furniture, windows and dimensions.</p><div className="doors">{floor.homes.map(h=><button key={h.code} aria-pressed={h===home} onClick={()=>goHome(h)}>{h.code} · {h.beds}BR · {h.sf} sf</button>)}</div></>}
  <div className="calcList">
  <div>Floor envelope<strong>{ft(floor.W)} × {ft(floor.H)}</strong></div>
  {floor.units.map(({w,area},i)=><div key={i}>Shop {i+1} · width × depth<strong>{ft(w)} × {ft(floor.shopD)} · {area} sf</strong></div>)}
+ <div>Balconies on this level<strong>{floor.homes.filter(h=>h.deck).length} · {num(floor.homes.reduce((s,h)=>s+geometry(h).balcony*h.deck,0))} exterior sf</strong></div>
  <div>Stair allowances<strong>{id===6?'2 paired entries · 8′ each':floor.stairs.length+' × 8.5′ × 16′'}</strong></div>
- {floor.homes.length>0&&id!==6&&<div>{id===0||id===1||id===5?'Core zone depth':'Shared hall and service band'}<strong>{ft(d.hall)}</strong></div>}
+ {floor.homes.length>0&&id!==6&&<div>{id===0||id===1||id===5?'Core zone depth':'Shared hall and service band'}<strong>{ft(coreDepth(d,floor))}</strong></div>}
  <div>Area outside apartments and shops, including cores<strong>{num(floor.W*floor.H-floor.retail-floor.homes.reduce((v,h)=>v+h.sf,0))} sf</strong></div></div>
  {id===6&&<p><a href={spec.source} target="_blank" rel="noreferrer" className="source">JMK · Building A drawing A2.00 ↗</a> reports 3,406 sf per floor. Entrances are paired along the front. The recess dimensions and the division into four homes are approximate. {block?'Building B assumes the same arrangement.':''}</p>}
  {id===10&&level===1&&<p>The two stores follow the <a href="https://www.phfa.org/forms/crfp/2024_crfp_awarded_project_summaries.pdf#page=4" className="source" target="_blank" rel="noreferrer">state funding summary ↗</a>. Their equal share of the space is assumed.</p>}
@@ -228,9 +235,9 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <p className="caption">Building {letter(block)} · {front?'Front':'Rear'} · {ft(d.W)} wide. {focus?'Gold marks '+home.code+'. ':''}{id===5&&front?'This side shows the shared entrance. Open Rear to select an apartment.':'Select an apartment window to open its plan.'} Lighting and trees are illustrative.</p>
  <details className="contextBox" open><summary>Compare the real street</summary>
  <p>{streets[id]}</p>
- <div className="links"><a href={site.url} className="source" target="_blank" rel="noreferrer">Listing &amp; photos ↗</a><a href={location} className="source" target="_blank" rel="noreferrer">Google Maps ↗</a>
+ <StreetLinks d={d}/><div className="links"><button onClick={()=>changeView(7)}>Compare a street photo</button>
  {spec.source&&<a href={spec.source} className="source" target="_blank" rel="noreferrer">{id===6?'Plan A2.00':id===19?'Site plan':id===0?'Board record':'Project source'} ↗</a>}</div>
- <small>Use Street View in Maps where available. Adjacent buildings and camera alignment are unverified and omitted from the drawing.</small></details></div>
+ <small>Street View may show a nearby panorama. Adjacent buildings and camera alignment are unverified and omitted from the drawing.</small></details></div>
  <div><div className="eyebrow">Exterior concept　/　{String(id+1).padStart(2,'0')}</div><h2>{spec.name}</h2>
  <p>{spec.finish}. {spec.blocks>1?spec.blocks+' buildings, each with '+d.floors+' levels.':d.floors+' levels in the study.'}</p>
  <div className="studyStats"><span><b>{site.units}</b>Homes</span><span><b>{num(site.area)}</b>Gross sf</span><span><b>{num(d.net)}</b>Apartment sf</span></div>
@@ -253,14 +260,15 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <div>Glazing widths<strong>{openings(home).map(k=>ft(k.w)).join(' / ')}{g.narrow?' / 6′ / 4.2′':''}</strong></div>
  <div>Balcony<strong>{home.deck?ft(g.balcony)+' × '+ft(home.deck):'None shown'}</strong></div></>}
  </div><Key d={d}/>
- <p className="caption">Drawn in feet. Queen beds measure 60 × 80 in, twins 39 × 75 in and the sofa 84 × 36 in. {id!==6?'The dining table is about 39 in across. ':''}Entry doors are 36 in wide. Verify clearances, partitions, actual openings and balcony permissions.</p>
- <div className="links"><button onClick={()=>changeView(3)}>See finishes</button><button onClick={schedule}><Download size={15}/> All homes CSV</button><button onClick={()=>window.print()}><Printer size={15}/> Print with deck</button></div>
+ <p className="caption">Drawn in feet. Beds in room order (inches) · {Array.from({length:home.beds},(_,i)=>bedLabel(home,i)).join(' / ')}. Sofa 84 × 36 in. {id!==6?'The dining table is about 39 in across. ':''}Entry doors are 36 in wide. Verify clearances, partitions, actual openings and balcony permissions.</p>
+ <Balcony home={home}/><p className="plotText">The unit sheet prints on 36 × 24 in paper at 100% with browser headers off. Check the scale bar.</p>
+ <div className="links"><Plot d={d} block={block} level={level} home={home}/><button onClick={()=>changeView(3)}>See finishes</button><button onClick={schedule}><Download size={15}/> All homes CSV</button><button onClick={()=>window.print()}><Printer size={15}/> Print with deck</button></div>
  </div></div>}
  {view===5&&<Massing d={d} open={n=>goHome(homes[n])}/>}
  {view===2&&<Evidence d={d}/>}
  {view===3&&<Finish d={d} home={home}/>}
  {view===4&&<div className="rentPanel"><div className="eyebrow">Monthly rent per home</div><h2>Check the rent schedule</h2>
- <p>The financial model uses {usd(rent)} per home. The starting reference is a <a href={m.rentUrl} target="_blank" rel="noreferrer">{usd(m.rent)} citywide one-bedroom average</a> from {m.date}. No verified property rent limit is on file. {id===10?'Vernon Hall was proposed as affordable housing. Obtain the regulatory agreement and income bands.':''}</p>
+ <p>The financial model uses {usd(rent)} per home. The starting reference is a <a href={m.rentUrl} target="_blank" rel="noreferrer">{usd(m.rent)} citywide one-bedroom average</a> from {m.date}. No verified property rent limit is on file. {id===3?'The reported 15 restricted homes require a separate schedule. The model applies an average without a verified restriction adjustment.':id===10?'Vernon Hall was proposed as affordable housing. Obtain the regulatory agreement and income bands.':''}</p>
  <p>Enter proposed rent by type. If a gross ceiling applies, enter that ceiling and the required monthly utility deduction, including zero if applicable. Use only where all homes of that type follow the same terms. Verify program rules, set-asides and other deductions separately.</p>
  {schedules.map((r,i)=><div key={i} className="rentLine"><b>{counts[i]} × {spec.types[i][0]} bed<small>Type {letter(i)} · {spec.types[i][2]} sf</small></b>
  {['Proposed rent','Gross ceiling','Utility deduction'].map((label,j)=>{const key='tgu'[j]+i;return <label key={key}>{label}<input type="number" min="0" max="100000" step=".01" placeholder={j?'Unknown':'Enter USD'} value={values[key]??''} onChange={e=>{flag(false);set({...values,[key]:e.target.value})}}/></label>})}

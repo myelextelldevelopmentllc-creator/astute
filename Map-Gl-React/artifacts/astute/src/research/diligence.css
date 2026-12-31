@@ -1,0 +1,33 @@
+.decision{font-size:13px;background:#eee6d8;color:#583327;border-bottom:1px solid #dfd3c1}
+.decision .wrap,.decision .wrap>*,.stressLine,.reviewFlag{display:flex;align-items:center;gap:8px}
+.decision .wrap{padding:10px 0;gap:24px}
+.decision span:first-child,.decision a{font-weight:700}
+.decision a{margin-left:auto;white-space:nowrap;border-bottom:1px solid #a88b73}
+.reviewFlag{font-weight:650;font-size:12px;border:1px solid #d6b8a4;background:#f6eade;border-radius:4px;padding:4px 9px;width:fit-content;letter-spacing:.02em;color:#773819}
+.reviewPanel{background:#fffdf8;padding:clamp(15px,3vw,40px);border:1px solid var(--line);border-radius:14px;margin:18px 0 30px}
+.reviewPanel h3{margin-top:18px}
+.truthGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:20px 0;border-block:1px solid var(--line);gap:12px;color:var(--muted);font-size:14px;padding:18px 0}
+.truthGrid b{display:block;font-weight:550;color:var(--ink);font-size:16px;margin-top:5px}
+.diligence .truthGrid b{font:400 clamp(24px,3vw,42px)/1.2 var(--display)}
+.recordNote,.dueRow,.procedure{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(16px,3.5vw,58px);overflow-wrap:anywhere}
+.recordNote p,.dueRow p,.procedure p{margin:6px 0 9px}
+.recordNote .links,.dueRow .links{margin:0;display:flex;flex-wrap:wrap;gap:14px}
+.recordNote,.dueRow{font-size:15px}
+.dueRow{grid-template-columns:1fr 1.4fr 1.15fr;border-top:1px solid var(--line);padding:25px 0}
+.dueRow h3{margin:6px 0 14px;font-size:26px}
+.procedure li{margin:10px 0;color:var(--muted)}
+.procedure ol{padding-left:1.4em}
+.exception{border-top:1px solid var(--line);margin-top:24px;padding:6px 0}
+.stressLine{justify-content:space-between;flex-wrap:wrap;font-size:15px;border-top:1px solid var(--line);margin:22px 0 6px;padding-top:16px}
+.stressLine b{margin-left:8px}
+.riskSub{font-size:12px;display:block;color:#82421c;line-height:1.4;margin-top:4px}
+.ledger .riskSub{font-size:12px}
+.riskBanner{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-block:1px solid var(--line);padding:14px 0;margin:10px auto 18px;font-size:14px}
+.riskBanner a{margin-left:auto}
+.reviewPane{margin:14px 0 20px;border-left:3px solid #b67648;padding:16px 22px;background:#f1ebe1}
+.reviewPane summary{cursor:pointer;font-weight:650}
+.reviewPane .recordNote{margin:14px 0 6px}
+.reviewPane .recordNote b{font-size:14px}
+@media(max-width:950px){.truthGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.decision .wrap{gap:12px;font-size:12px}header nav{gap:13px}header nav a{font-size:14px}}
+@media(max-width:750px){.decision .wrap{flex-wrap:wrap;gap:6px}.decision span:nth-child(2){order:3;width:100%}.truthGrid{grid-template-columns:1fr 1fr;font-size:13px}.dueRow,.recordNote,.procedure{grid-template-columns:1fr}.reviewPane{padding:14px}.riskBanner a{margin-left:0}.diligence h1{font-size:41px}header nav{flex-wrap:wrap;row-gap:0}.riskBanner{gap:9px}.reviewPanel .truthGrid b{font-size:14px}}
+@media print{.decision a,.riskBanner a{display:none}.recordNote,.reviewPanel,.dueRow{break-inside:avoid}.decision .wrap{color:black;background:white}.decision{font-size:10px}.truthGrid b,.truthGrid{font-size:10px!important}.reviewPanel{padding:8px}.dueRow,.recordNote{font-size:11px}.reviewPanel a[href="#reconcile"]{display:none}}

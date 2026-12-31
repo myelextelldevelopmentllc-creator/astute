@@ -59,3 +59,7 @@
 @media(max-width:600px){.furnishedBoard{padding-top:37px}.studioBody .calcList>div{flex-wrap:wrap}.planTop .links{gap:8px}.drawingField svg{min-width:475px}}
 .contextBox{font-size:14px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.contextBox summary{cursor:pointer;font-weight:600}.contextBox small{display:block;margin-top:8px;color:#645d53}.contextBox .links{margin-top:8px}
 .studioTabs{scroll-margin-top:12px}.wideLook .zoomScroll{padding-top:40px}.drawingField{overflow:auto}.wideLook .zoomScroll .unitDrawing{padding-top:4px}
+.connection{background:#f5f1e8;border-radius:12px;padding:20px;margin:16px 0}.connection svg{max-width:350px;display:block;width:100%;margin:auto}
+.connection p,.plotText{font-size:13px;line-height:1.55;margin:5px 0;color:var(--muted)}
+.buildingSheet .plotText{margin:12px 0}.sheetKey .connKey{color:#984021}.studyGrid .furnishedBoard{background:#fbf8f0;border:1px solid var(--line)}
+.studioBody .furnishedBoard .unitDrawing{max-height:740px}
