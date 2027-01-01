@@ -1,3 +1,4 @@
+import Renovations from './research/Renovations'
 import {useEffect,useState,useRef} from 'react'
 import {BrowserRouter,Link,NavLink,Routes,Route,useLocation,Navigate} from 'react-router-dom'
 import {Search,X} from 'lucide-react'
@@ -17,5 +18,5 @@ function Header(){
  <dialog ref={dialog} aria-label="Search pages and deals" onClose={()=>set("")}><div className="row"><input autoFocus placeholder="Find a city, address or page…" aria-label="Search Astute" value={q} onChange={e=>set(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&hits.length){e.preventDefault();dialog.current?.querySelector("a")?.click()}}}/><button aria-label="Close search" onClick={()=>dialog.current?.close()}><X size={18}/></button></div>{hits.map(([u,t])=><Link key={u} onClick={()=>dialog.current?.close()} to={u}>{t}</Link>)}{!hits.length&&<p>No matching records.</p>}</dialog></>
 }
 export default function App(){return <BrowserRouter basename={import.meta.env.BASE_URL}><Header/><Notice/><main className="wrap" id="main"><Routes>
-<Route path="/diligence" element={<Diligence/>}/><Route path="/" element={<Home/>}/><Route path="/portfolio" element={<Desk/>}/><Route path="/development" element={<Desk land/>}/><Route path="/portfolio/:id" element={<Detail/>}/><Route path="/development/:id" element={<Detail/>}/><Route path="/strategy" element={<Lab/>}/><Route path="/insights" element={<Markets/>}/><Route path="/tour" element={<Markets/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></main>
+<Route path="/diligence" element={<Diligence/>}/><Route path="/" element={<Home/>}/><Route path="/portfolio" element={<Desk/>}/><Route path="/development" element={<Desk land/>}/><Route path="/portfolio/:id" element={<Detail/>}/><Route path="/development/renovations" element={<Renovations/>}/><Route path="/development/:id" element={<Detail/>}/><Route path="/strategy" element={<Lab/>}/><Route path="/insights" element={<Markets/>}/><Route path="/tour" element={<Markets/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></main>
 <footer><div className="wrap row"><Link className="brand" to="/">Astute</Link><span>Investment decisions on hold. All returns are projections.</span><Link to="/strategy">Model a deal</Link></div></footer></BrowserRouter>}

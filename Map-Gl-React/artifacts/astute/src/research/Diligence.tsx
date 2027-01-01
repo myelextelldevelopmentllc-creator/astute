@@ -41,7 +41,7 @@ export function Diligence(){
  const mode=query.get('show')||'all',term=query.get('q')||''
  function change(k:string,v:string){const p=new URLSearchParams(query);if(v)p.set(k,v);else p.delete(k);set(p,{replace:true})}
  const list=register.filter(({asset:x,stage,note,flagged})=>(mode==='all'||(mode==='archive'?'quoted'in x&&archived(x.address):mode==='assets'?'quoted'in x&&!archived(x.address):mode==='sites'?!('quoted'in x):mode==='flags'&&flagged))&&[full(x),stage,note?.finding].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
- return <section className="pad diligence"><div className="eyebrow">Evidence register　/　Sources reviewed December 29, 2026</div>
+ return <section className="pad diligence"><div className="eyebrow">Evidence register　/　December 2026 · Selected zoning checks January 1, 2027</div>
  <div className="row"><h1>Due diligence</h1><button disabled={!list.length} onClick={()=>download('astute-evidence',registerRows(list))}><Download size={16}/>Export register</button></div>
  <div className="riskBanner"><span>{count} new leads · December 31</span><Link className="source" to="/portfolio">Review new sources, plans and projections ↗</Link></div>
  <p>The original register below preserves all 70 files, including {targets.length-commercial.length} archived housing and mixed-use records. The original projections remain for audit. Every acquisition and site remains on hold. Public records can identify a conflict, but only supporting documents can establish collected income, paid expenses or a permitted design.</p>

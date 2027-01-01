@@ -1,3 +1,4 @@
+import {Underwrite} from './Underwrite'
 import Pipeline,{Categories,newHits} from './Pipeline'
 import {Improve} from './Improve'
 import {commercial,archived} from './planbook'
@@ -6,9 +7,9 @@ import {review,warning,heather,stressPrice} from './review'
 import {UnderReview} from './Diligence'
 import {Reconcile} from './Reconcile'
 import {StreetReference} from './StreetContext'
-import {Exterior} from './Studio'
+import './studio.css'
 import {designFor} from './design'
-import {useState} from 'react'
+import {lazy,Suspense,useState} from 'react'
 import {Link,useLocation,useParams,useSearchParams} from 'react-router-dom'
 import {ArrowUpRight,ArrowLeft,Bookmark,Download,MapPin,Printer,X,SlidersHorizontal} from 'lucide-react'
 import {cities,states,usd,pct} from './markets'
@@ -16,9 +17,14 @@ import {targets,projects,path,full,mapLink,keyOf,defaults,minimumIncome,scenario
 import {model,type Inputs} from './model'
 import {reports} from './acquisitions'
 import Lab,{download} from './Lab'
-import Deck from './Deck'
+const Deck=lazy(()=>import('./Deck'))
+function Exterior({site}:{site:Site}){
+ const d=designFor(site)
+ return <div className="streetVignette"><img loading="lazy" src={import.meta.env.BASE_URL+'design/entry-'+d.id+'.webp'} alt={'Entry concept · '+d.spec.finish}/><span>Illustrative street scene</span></div>
+}
 
-export const searchItems=[...commercial,...projects].map(({asset})=>[path(asset),full(asset)]).concat(newHits)
+
+export const searchItems=[...commercial,...projects].map(({asset})=>[path(asset),full(asset)]).concat(newHits,[['/development/renovations','Renovation studies · Floor plans and renderings']])
 const market=(x:Asset|Site)=>cities[x.market]+', '+states[x.market]
 const signed=(n:number)=>n>0?'+'+usd(n):usd(n)
 function useSaved(){
@@ -69,7 +75,7 @@ function Register({land=false}:{land?:boolean}){
  return <section className="pad">
  <div className="eyebrow">Listing snapshot　/　December 27, 2026</div>
  <div className="row"><h1>{land?'Development':'Commercial register'}</h1><button disabled={!rows.length} onClick={exportList}><Download size={15}/> Export results</button></div>
- {!land&&<Categories active="book"/>}
+ {land?<div className="pipelineTabs"><Link aria-current="page" to="/development">Ground-up & rehabilitation <span>{projects.length}</span></Link><Link to="/development/renovations">Acquisition renovations <span>7</span></Link></div>:<Categories active="book"/>}
  <p>{land?'Check the zoning record before using the studies. Each property has a separate review of the parcel, proposed homes, plans and project economics.':'Compare five-year projections with the downside case. Signed leases, collected income and paid operating expenses remain unverified.'}</p>
  <div className="riskBanner"><span className="reviewFlag">{rows.length} on hold</span><span>{land?'No design cleared for construction':'No verified operating results'}</span>{!land&&<b>{surviving} of {rows.length} reach 7% under stress</b>}<Link className="source" to={'/diligence?show='+(land?'sites':'assets')}>View evidence ↗</Link></div>
  {land?<div className="band"><span>{cities[m]||'All markets'}</span><b>{rows.length} matching sites</b><button aria-pressed={sort==='gap'} onClick={()=>change('sort',sort==='gap'?'':'gap')}>Rank by rent gap</button><span>{above} modeled at ≥7%</span><Link to={'/portfolio'+(m>=0?'?city='+m:'')}>View acquisitions ↗</Link></div>:
@@ -91,7 +97,7 @@ function Register({land=false}:{land?:boolean}){
  <div className="scroll" tabIndex={0}><table><thead><tr><th>Record</th><th>Snapshot</th><th>Equity</th><th>Loan</th><th>Modeled IRR</th><th>{land?'Total cost':'Downside'}</th><th>NPV at 7%</th><th>Save</th></tr></thead><tbody>{pins.map(y=><tr key={path(y.asset)}><td><Link className="source" to={detailLink(y.asset)}>{y.asset.address}</Link></td><td>{usd(y.asset.price)}</td><td>{usd(y.base.equity)}</td><td>{usd(y.base.debt)}</td><td>{pct(y.base.irr)}</td><td>{'stress' in y?pct(y.stress.irr):usd(y.base.cost)}</td><td>{usd(y.base.npv)}</td><td><Pin asset={y.asset} {...saved}/></td></tr>)}</tbody></table></div><small>Saved on this device where storage is available. Edits inside individual models stay separate.</small><div><button onClick={()=>download("astute-comparison",[[land?"Development":name,"Modeled pre-tax USD",warning],["Property",...combined.flows.map((_,i)=>"Year "+i),"Source"],...pins.map(y=>[full(y.asset),...combined.flows.map((_,i)=>y.base.flows[i]??0),y.asset.url]),["Total cash flow",...combined.flows],["Combined projected IRR",pct(combined.irr)],["NPV at 7%",combined.npv]])}><Download size={16}/> Export comparison</button></div></details>}
  <div className="row"><small aria-live="polite">{rows.length} results · USD · {land?'Concept':name} · Projected pre-tax equity returns · on hold</small>{!land&&<Link className="source small" to={'/development'+(m>=0?'?city='+m:'')}>Explore development ↗</Link>}</div>
  {land&&<div className="viewChoice"><button aria-pressed={gallery} onClick={()=>change('view','')}>Gallery</button><button aria-pressed={!gallery} onClick={()=>change('view','list')}>Table</button></div>}
- {gallery&&<StreetReference/>}
+ {gallery&&<details className="compare"><summary>How to compare a concept with a real street</summary><StreetReference/></details>}
  {gallery?<div className="designGallery">{rows.map(y=>{
  if('passes' in y)return null
  const x=y.asset,d=designFor(x)
@@ -137,7 +143,7 @@ function Memo({asset:x}:{asset:Asset}){
  const [mode,name,description]=scenarios.find(o=>o[0]===params.get('case'))||scenarios[0]
  const selected=scenario(t,mode)
  return <>
- {archived(x.address)?<p className="reviewFlag">Archived · Removed from active acquisitions</p>:<><Improve name={x.address}/><p>20% projected IRR threshold · {usd(priceAt20(a))} at fixed exit cap and operating assumptions. No bid authorized.</p></>}<UnderReview asset={x}/><div id="reconcile"><Reconcile asset={x}/></div>
+ {archived(x.address)?<p className="reviewFlag">Archived · Removed from active acquisitions</p>:<><Underwrite a={a} name={full(x)} url={x.url} note={x.note}/><Improve name={x.address}/><p>20% projected IRR threshold · {usd(priceAt20(a))} at fixed exit cap and operating assumptions. No bid authorized.</p></>}<UnderReview asset={x}/><div id="reconcile"><Reconcile asset={x}/></div>
  {mode!=='base'&&<div className="selected"><div><strong>{name} · {pct(selected.base.irr)} projected equity IRR</strong><p>{description} Year-one NOI of {usd(selected.input.noi)} gives a 7% target price of {usd(selected.limit)}.</p></div><a className="primary" href="#model">Edit this case</a></div>}
  <div className="row heading"><b>Projected base case · unverified</b><a className="source" href="#model">Go to model ↓</a></div>
  <div className="metrics">{[['Snapshot price',usd(x.price)],['Modeled NOI',usd(a.noi)],['Implied cap rate',pct(a.noi/a.price)],['Modeled equity IRR',pct(b.irr)],['Price at 7%',usd(t.limit)],['Downside IRR',pct(t.stress.irr)]].map(([k,v])=><div key={k}>{k}<strong>{v}</strong></div>)}</div>
@@ -166,6 +172,6 @@ export function Detail(){
  <div className="buttons"><Pin asset={x} {...saved}/><a href={mapLink(x)} target="_blank" rel="noreferrer"><MapPin size={15}/> Map</a><a href={x.url} target="_blank" rel="noreferrer">Listing <ArrowUpRight size={15}/></a>{!land&&<button onClick={()=>window.print()}><Printer size={16}/> Print</button>}</div></div>
  <div className="title"><div className="eyebrow">{land?'Development concept':'Acquisition screen'}　/　{market(x)} {x.zip}</div><h1>{x.address}</h1>
  <p>Listing snapshot December 27, 2026 · {x.updatedDays==null?"Source update age unavailable":"Source showed an update "+x.updatedDays+" days earlier"} · Confirm price and availability</p></div>
- {'quoted' in x?<Memo asset={x}/>:<Deck asset={x}/>}
+ {'quoted' in x?<Memo asset={x}/>:<Suspense fallback={<p role="status">Loading plans and project model…</p>}><Deck asset={x}/></Suspense>}
  </section>
 }

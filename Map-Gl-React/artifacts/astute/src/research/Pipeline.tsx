@@ -1,3 +1,6 @@
+import {Underwrite} from './Underwrite'
+import {CompanyReview,NoteReview} from './SpecialReview'
+import {RenovationLink} from './Renovations'
 import {useState,useEffect} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {Download} from 'lucide-react'
@@ -27,14 +30,14 @@ function Property({item}:{item:typeof scans[number]}){
  return <article id={id} className="reviewPanel"><div className="row"><div className="eyebrow">{x.city}　/　{x.type}</div><span className="reviewFlag">On hold · {x.basis}</span></div>
  <h3>{x.address}</h3>
  <Metrics pairs={[[x.net?'Higher ask':'Asking price',usd(a.price)],['Modeled NOI',usd(a.noi)],['Projected equity IRR',pct(base.irr)],['Downside IRR',pct(stress.irr)],['Price at 20%',usd(breakEven)]]}/>
- <p>{x.note}</p><Source {...x}/>
+ <p>{x.note}</p><Source {...x}/><RenovationLink name={x.address}/>
  <details className="compare"><summary>Assumptions and equity cash flows</summary>
  <Metrics pairs={[[ 'Initial equity',usd(base.equity)],['Debt',usd(base.debt)],['Year 1 DSCR',base.dscr?.toFixed(2)+'×'],['Unlevered IRR',pct(unlevered)],['NPV at 7%',usd(base.npv)]]}/>
  <p>Annual NOI growth {a.growth}%. Exit cap {pct(a.exit/100)}. Starting reserve {usd(a.capex)} with 3% annual increases. Upfront work allowance {usd(a.rehab)}. The price threshold fixes the exit cap, operating income and dollar allowances. It does not authorize a bid.</p>
  <div className="scroll"><table><thead><tr><th>Year</th><th>NOI</th><th>Reserve</th><th>Debt service</th><th>Net sale</th><th>Base cash</th><th>Downside cash</th></tr></thead><tbody>
  {base.rows.map((r,i)=><tr key={i}><td>{r.year}</td>{[r.noi,r.reserve,r.payments,r.sale,r.flow,stress.rows[i].flow].map((v,j)=><td key={j}>{usd(v)}</td>)}</tr>)}</tbody></table></div>
  <Lab start={a} title="Test alternate terms" identity={{name:x.address,url:x.url,id,date:'2026-12-31'}}/></details>
- <Improve name={x.address}/><LocalFile id={id} model={Math.round(a.noi*100)}/></article>
+ <Underwrite a={a} name={x.address+", "+x.city} url={x.url} note={x.note}/><Improve name={x.address}/><LocalFile id={id} model={Math.round(a.noi*100)}/></article>
 }
 const number=(v:string)=>!!v.trim()&&Number.isFinite(+v)&&+v>=0
 function Business({x}:{x:typeof companies[number]}){
@@ -44,13 +47,13 @@ function Business({x}:{x:typeof companies[number]}){
  return <article id={slug(x.name)} className="reviewPanel"><div className="row"><div className="eyebrow">{x.market}　/　Real estate included</div><span className="reviewFlag">On hold · Seller figures</span></div>
  <h3>{x.name}</h3><Metrics pairs={[[ 'Asking price',usd(x.price)],['Revenue',usd(x.revenue)],['Seller earnings',usd(x.sde)],['EBITDA','Undisclosed'],['Verified IRR','Unavailable']]}/>
  <p>{x.note}</p><Source url={x.url}/>
- <details className="compare"><summary>Normalize earnings and test the 20% target</summary>
+ <RenovationLink name={x.name}/><details className="compare"><summary>Normalize earnings and test the 20% target</summary>
  <p>Start with seller’s discretionary earnings (SDE). Deduct owner replacement, unsupported add-backs and recurring costs missing from SDE. Check tax returns, payroll and deposits. Avoid charging rent twice when the building is included.</p>
  <div className="fields">{['Replacement labor / yr','Unsupported add-backs / yr','Other costs and reserves / yr','Extra working capital and upgrades'].map((l,i)=><label key={l}>{l} ($)<input min="0" type="number" placeholder="Unknown" value={values[i]} onChange={e=>set(values.map((v,j)=>i===j?e.target.value:v))}/></label>)}</div>
  <p>At the entered upfront cost, a 20% return needs {usd(b.need)} of annual net cash. The 7% hurdle needs {usd(b.need7)}. {values[3]===''?'This threshold excludes extra upfront costs until entered.':''}</p>
  {ready?<Metrics pairs={[[ 'Cash invested',usd(b.equity)],['Annual cash',usd(b.net)],['Modeled IRR',pct(b.base)],['Downside IRR',pct(b.down)],['NPV at 7%',usd(b.npv)]]}/>:<p>Enter all four costs to calculate a scenario. Use zero only when supported.</p>}
  <small>Five years, all cash, 2% closing costs, flat earnings, resale at purchase price less 4% costs. Downside reduces SDE by 10% and resale by 20%. No separate real estate sale or rental income is added.</small></details>
- <Improve name={x.name}/></article>
+ <CompanyReview x={x}/><Improve name={x.name}/></article>
 }
 function Note({x}:{x:typeof notes[number]}){
  const [ask,set]=useState(String(x.price??'')),[fees,edit]=useState('0')
@@ -63,7 +66,7 @@ function Note({x}:{x:typeof notes[number]}){
  <div className="fields"><label>Purchase or funding amount ($)<input type="number" min="1" value={ask} placeholder="Price required for IRR" onChange={e=>set(e.target.value)}/></label><label>Upfront costs ($)<input type="number" min="0" value={fees} onChange={e=>edit(e.target.value)}/></label></div>
  {number(fees)?<><Metrics pairs={[[ 'Modeled IRR',pct(r.base)],['Downside IRR',pct(r.down)],['NPV at 7%',r.npv===null?'N/A':usd(r.npv)],['Price at 20%',usd(r.cap)],['Stress price at 20%',usd(r.stressCap)]]}/>
  <small>Monthly cash flows annualized at an effective rate. Full interest and principal at maturity in the base case. Stress stops interest after month 12 and recovers 60% of principal at maturity. All cash. No servicing fees or legal costs included unless entered up front. Junior liens can lose all principal. At a 7% hurdle, the base price threshold is {usd(r.cap7)}. Prices are sensitivities only.</small></>:<p>Check cost input.</p>}
- </details><Improve name={x.name} credit/></article>
+ </details><NoteReview x={x}/><Improve name={x.name} credit/></article>
 }
 export default function Pipeline(){
  const [q]=useSearchParams()

@@ -1,3 +1,5 @@
+import {studies as renovations} from './reuse'
+import {designs} from './design'
 import {commercial as targets} from './planbook'
 import {useState} from 'react'
 import {Link} from 'react-router-dom'
@@ -82,10 +84,33 @@ export function Markets({home=false}:{home?:boolean}){
  <small>July 2025 <a className="source" href={census}>Census estimates</a> · <a className="source" href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">Map boundaries</a></small></div></div>
  </section>
 }
+const features=[
+ {title:'Street studies',detail:'20 development concepts',images:designs.map(d=>({title:d.site.address,info:cities[d.site.market]+' · '+d.floors+' levels · '+d.site.units+' proposed homes',url:path(d.site),img:'entry-'+d.id,alt:d.spec.finish}))},
+ {title:'Renovations',detail:'7 building studies',images:renovations.map(d=>({title:d.name,info:d.market+' · '+d.levels.length+' plan sheets',url:'/development/renovations?building='+d.id,img:'reuse-'+d.ref,alt:'Renovation concept for '+d.name}))}
+]
+function Showcase(){
+ const [category,setCategory]=useState(0),[index,setIndex]=useState(0)
+ const group=features[category]
+ const images=group.images,at=images[index]
+ const move=(n:number)=>setIndex(i=>(i+n+images.length)%images.length)
+ return <div className="showcase">
+ <div className="row"><div className="showChoices">{features.map((f,i)=><button key={f.title} aria-pressed={i===category} onClick={()=>{setCategory(i);setIndex(0)}}>{f.title}</button>)}</div>
+ <div className="showAdvance"><button aria-label="Previous study" onClick={()=>move(-1)}><ChevronLeft size={17}/></button><span>{String(index+1).padStart(2,'0')} / {images.length}</span><button aria-label="Next study" onClick={()=>move(1)}><ChevronRight size={17}/></button></div></div>
+ <Link className="showImage" to={at.url} aria-live="polite">
+ <img key={at.img} src={import.meta.env.BASE_URL+'design/'+at.img+'.webp'} alt={at.alt}/>
+ <span className="showTag">Illustrative concept · On hold</span>
+ <div><span><strong>{at.title}</strong><small>{at.info}</small></span><b>View plans <ArrowUpRight size={17}/></b></div></Link>
+ </div>
+}
 export function Home(){
- return <><section className="hero intro"><div><div className="eyebrow"><span className="seal"/>Real estate research　/　US</div>
+ return <><section className="hero intro"><div><div className="eyebrow"><span className="seal"/>US real estate research</div>
  <h1>Test the deal.<br/><em>See the risk.</em></h1>
- <p>Explore commercial property, real estate debt and operating businesses. Test a 20% return against downside cash flows. All decisions remain on hold.</p>
+ <p>Compare projected returns with downside cash flows. Inspect a building floor by floor and see what still needs verification.</p>
  <div className="buttons"><Link className="primary" to="/portfolio">Acquisitions <ArrowRight size={17}/></Link><Link to="/development">Development <ArrowUpRight size={16}/></Link></div>
- <small>December 31, 2026　·　Modeled returns before tax</small></div><Atlas/></section><Markets home/></>
+ <small>December 2026 research　·　Pre-tax projections only</small></div><Showcase/></section>
+ <section className="atlasShelf"><div><div className="eyebrow">Market atlas　/　10 cities</div>
+ <h2>Compare markets</h2><p>Choose a city to compare commercial asking prices and modeled returns. The map covers the original commercial register. New leads, businesses and loans have separate screens.</p>
+ <div className="links"><Link className="source" to="/insights">All markets ↗</Link><Link className="source" to="/portfolio">Test the 20% target ↗</Link></div></div>
+ <Atlas/></section>
+ <Markets home/></>
 }

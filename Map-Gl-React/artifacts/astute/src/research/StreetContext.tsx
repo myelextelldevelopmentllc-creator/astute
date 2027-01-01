@@ -1,3 +1,4 @@
+
 import {useState,useEffect,useRef} from 'react'
 import {ArrowUpRight,Camera,MapPin} from 'lucide-react'
 import {Elevation} from './Elevation'
@@ -55,7 +56,7 @@ export function StreetContext({d,block,pick,context}:{d:Layout;block:number;pick
  {url?<div className="photoStage"><img src={url} onError={()=>{setURL('');warn('Cannot read this image. Choose another photo.')}} alt="Local street photograph for visual comparison"/>
  <div className="photoOverlay" style={{width:width+'%',left:x+'%',bottom:y+'%',opacity:on?opacity/100:0}}><Elevation d={d} block={block} isolated/></div>
  <span>{on?'Concept overlay · approximate alignment':'Original photo'}</span></div>:
- <div className="photoEmpty"><div className="eyebrow">Front study · building {letter(block)}</div><Elevation d={d} block={block} isolated/><small>{ft(d.W)} across · {d.floors} levels · schematic</small></div>}
+ <div className="entryPhoto"><a href={import.meta.env.BASE_URL+'design/entry-'+d.id+'.webp'} target="_blank" rel="noreferrer"><img src={import.meta.env.BASE_URL+'design/entry-'+d.id+'.webp'} alt={d.spec.finish+' · illustrative street-level study'}/></a><strong>{d.spec.finish}</strong><p>Generated material study. Surroundings and openings are illustrative. Check dimensions and balconies in the coordinated drawings. Add a street photo below to compare building {letter(block)} with the actual block.</p><small>{ft(d.W)} across · {d.floors} levels · concept on hold</small></div>}
  <div className="links photoTools">
  <input type="file" hidden ref={input} accept="image/jpeg,image/png,image/webp" onChange={e=>{photo(e.currentTarget.files?.[0]);e.currentTarget.value=''}}/>
  <button onClick={()=>input.current?.click()}><Camera size={16}/> {url?'Replace photo':'Add street photo'}</button>

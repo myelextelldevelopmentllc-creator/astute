@@ -1,3 +1,4 @@
+import {Cutaway} from './Cutaway'
 import {useState,useRef} from 'react'
 import {ArrowRight,ArrowLeft,Download,Expand,Printer,X} from 'lucide-react'
 import {designFor,letter,portals,type Layout} from './design'
@@ -12,12 +13,8 @@ import {StreetContext,StreetLinks} from './StreetContext'
 import {Plot,Balcony,bedLabel} from './Sheets'
 import {Elevation} from './Elevation'
 import {ft,coreDepth,geometry,story,compass,openings,ellWing} from './drawing'
-import './studio.css'
 
 const num=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:1})
-export function Exterior({site}:{site:Site}){
- return <Elevation d={designFor(site)} perspective/>
-}
 function Section({d}:{d:Layout}){
  const {id,spec,depth,floors,parking}=d
  const height=id===0?117+11/12:floors*10
@@ -102,7 +99,7 @@ function Evidence({d}:{d:Layout}){
  ['Gross area / land',spec.lot?(site.area/spec.lot).toFixed(2)+'×':'Unknown'],
  ['Per building',num(spec.span)+' × '+num(depth)+' ft']
  ].map(([k,v])=><div key={k}>{k}<strong>{v}</strong></div>)}</div>
- </div><div><div className="eyebrow">Site review · December 29, 2026</div><h3>{spec.zone}</h3>
+ </div><div><div className="eyebrow">Site review · {id===1||id===13?"January 1, 2027":"December 29, 2026"}</div><h3>{spec.zone}</h3>
  <p>{spec.review}</p>
  {id===6&&<a href="https://www.tdlr.texas.gov/TABS/Search/Print/TABS2023026634" className="source" target="_blank" rel="noreferrer">Texas registration ↗</a>}
  {id===3&&<a href="https://la.urbanize.city/post/sola-impact-plans-136-apartments-and-retail-3501-s-crenshaw-boulevard" target="_blank" rel="noreferrer" className="source">Earlier street view and program ↗</a>}
@@ -165,7 +162,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
   if(tabs&&tabs.getBoundingClientRect().top<0)tabs.scrollIntoView({block:'start'})
  })
  const [applied,flag]=useState(false)
- const options=['Elevations','Furnished plans','Site & zoning','Finishes','Rent check','Building levels','Floor plans','Street context']
+ const options=['Elevations','Furnished plans','Site & zoning','Finishes','Rent check','Building levels','Floor plans','Street context','Cutaway']
  const [projected,project]=useState(true)
  const [block,setBlock]=useState(0),[level,setLevel]=useState(1),[front,face]=useState(true)
  const floor=story(d,level,block)
@@ -199,7 +196,8 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
   return [h.code,letter(h.block),h.level,letter(h.kind),h.beds,h.baths,h.sf,+h.width.toFixed(3),+h.depth.toFixed(3),id===6?'Width excludes 4 ft closet extension. Area is the floor average.':'Concept rectangle. Verify against approved drawings.',id===0?'Street grid approx.':'Assumed',id===6?'Front + rear':compass(id)[h.front?2:0],(id===6?'Front 3.5 / 6 and rear 3.5':openings(h).map(k=>ft(k.w)).join(' / ')+(id===5?' and sides 6 / 4.2':'')),h.deck?+geometry(h).balcony.toFixed(3):0,h.deck,+(geometry(h).balcony*h.deck).toFixed(2),h.deck?'Unverified · engineer review required':id===0?'Ground-floor condition unresolved':'None shown',Array.from({length:h.beds},(_,i)=>bedLabel(h,i)).join(' / '),r.target,r.gross,r.utility,r.limit??'Unverified',spec.source||site.url]
  })])
  return <section ref={root} className="studio" aria-label="Architectural study">
- <div className="studioTabs">{[2,7,0,6,1,5,3,4].map(i=><button key={i} aria-pressed={view===i} onClick={()=>changeView(i)}>{options[i]}</button>)}</div>
+ <div className="studioTabs">{[2,7,0,6,8,1,5,3,4].map(i=><button key={i} aria-pressed={view===i} onClick={()=>changeView(i)}>{options[i]}</button>)}</div>
+ {(id===1||id===13)&&<p className="discrepancy"><strong>Design hold.</strong> {id===1?'The study has ten one-bedroom apartments. If Clinton §96-104 applies, two must have two bedrooms.':'The eight-home study assumes two distinct lots. Review the five-home limit per platted lot before relying on the layout.'}</p>}
  {id===19&&<p className="discrepancy"><strong>Open space needs review.</strong> The <a className="source" target="_blank" rel="noreferrer" href={spec.source}>A1.0 concept ↗</a> lists 2.28 acres required and about 1.27 provided. Resolve this 1.01-acre difference with the city before relying on the 120-home plan.</p>}
  {id===6&&<p className="discrepancy"><a className="source" target="_blank" rel="noreferrer" href={spec.source}>Building A · A2.00 ↗</a> informs the floor study. The second building, furniture, window details and unit areas remain assumptions.</p>}
  {changed&&<p className="discrepancy">The model size or home count has changed. Drawings remain tied to the original {site.units} homes and {num(site.area)} gross sf.</p>}
@@ -264,6 +262,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <Balcony home={home}/><p className="plotText">The unit sheet prints on 36 × 24 in paper at 100% with browser headers off. Check the scale bar.</p>
  <div className="links"><Plot d={d} block={block} level={level} home={home}/><button onClick={()=>changeView(3)}>See finishes</button><button onClick={schedule}><Download size={15}/> All homes CSV</button><button onClick={()=>window.print()}><Printer size={15}/> Print with deck</button></div>
  </div></div>}
+ {view===8&&<Cutaway d={d} open={goHome}/>}
  {view===5&&<Massing d={d} open={n=>goHome(homes[n])}/>}
  {view===2&&<Evidence d={d}/>}
  {view===3&&<Finish d={d} home={home}/>}

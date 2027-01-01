@@ -51,7 +51,7 @@ export const stressCount=targets.filter(t=>t.stress.irr!==null&&t.stress.irr>=.0
 export const stressPrice=(x:Asset)=>bid(shifted(defaults(x),'stress'))
 export function registerRows(list:typeof register){
  return [['Source check date','ID','Address','Type','Decision','Verified NOI','Verified realized IRR','Evidence','Issue','Next check','Modeled base IRR','Modeled downside IRR (acquisitions)','Downside price at 7% (fixed assumptions)','Listing','Public source','Additional source','Required documents'],
- ...list.map(({asset:x,t,stage,note,next,requirements})=>[asOf,keyOf(x),full(x),'quoted' in x?'Acquisition':'Development',restriction,'Unavailable','Unavailable',stage,note?.finding||x.note,next,pct(t.base.irr),'stress'in t?pct(t.stress.irr):'See project model','quoted'in x?stressPrice(x):'',x.url,note?.url||'quoted'in x&&reports[x.address]?.src||'',note?.extra||'',requirements.join(' / ')])]
+ ...list.map(({asset:x,t,stage,note,next,requirements})=>[x.address==='352 West 52nd Street'||x.address==='204 & 210 Hunstock Ave'?'2027-01-01':asOf,keyOf(x),full(x),'quoted' in x?'Acquisition':'Development',restriction,'Unavailable','Unavailable',stage,note?.finding||x.note,next,pct(t.base.irr),'stress'in t?pct(t.stress.irr):'See project model','quoted'in x?stressPrice(x):'',x.url,note?.url||'quoted'in x&&reports[x.address]?.src||'',note?.extra||'',requirements.join(' / ')])]
 }
 // Recalculate scenarios with the same exit yield and underwriting terms. Repricing the
 // exit cap from each alternative rent would hide the change in resale value.

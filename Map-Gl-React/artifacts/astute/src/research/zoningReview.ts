@@ -9,10 +9,10 @@ export const zoningReview:Record<string,{status:'conflict'|'partial'|'unconfirme
   },
   "352 West 52nd Street": {
     "status": "partial",
-    "finding": "If the reported R8 lot falls in the Clinton Preservation Area, 2,510 sf × 4.2 yields 10,542 sf of standard residential zoning floor area. The 5.04 ratio requires qualifying housing.",
-    "next": "Confirm the zoning lot and subarea, street width, yards and height under §§ 96-101 through 96-104. Reconcile gross area separately.",
+    "finding": "If this R8 lot falls in the Clinton Preservation Area, 2,510 sf × 4.2 gives 10,542 sf of standard residential zoning floor area. Under §96-104, a new ten-home project there would need at least two two-bedroom homes. The present test has ten one-bedroom homes.",
+    "next": "Confirm special district boundaries, applicability and exceptions. Redesign the mix and retest light, air, rent and egress before using the floor plans.",
     "url": "https://zoningresolution.planning.nyc.gov/article-ix/chapter-6",
-    "extra": "https://www.crexi.com/properties/2438088/new-york-352-west-52nd-street"
+    "extra": "https://zr.planning.nyc.gov/article-ix/chapter-6/96-104"
   },
   "257 E Vernon Avenue": {
     "status": "unconfirmed",
@@ -93,10 +93,10 @@ export const zoningReview:Record<string,{status:'conflict'|'partial'|'unconfirme
   },
   "204 & 210 Hunstock Ave": {
     "status": "conflict",
-    "finding": "The Roosevelt Park draft for Z-2024-10700166 lists parcels 138697 and 138698 moving from MF-33 to TOD-TR-2.5 with AHOD. Relying on MF-33 for eight homes is unsafe.",
-    "next": "Check the adopted attachment and current zoning map for both lots. Confirm the district, overlays, demolition, lot combination and permitted density.",
-    "url": "https://docsonline.sanantonio.gov/DSDUploads/36x44RooseveltPark%28District5Only%29LARAE.pdf#page=2",
-    "extra": "https://webapp9.sanantonio.gov/FileNetArchive/%7B880CBF59-7859-408D-9117-97A3C25BC828%7D/%7B880CBF59-7859-408D-9117-97A3C25BC828%7D.pdf#page=4"
+    "finding": "Ordinance 2025-06-05-0439 took effect June 15, 2025. Attachment A lists parcels 138697 and 138698 as TOD-TR-2.5 with AHOD, replacing MF-33. The city’s Table 342.02-2 shows a five-home cap per platted lot. Eight on a combined lot exceeds that cap.",
+    "next": "Verify later amendments, overlays and the recorded plats for lots 2 and 3 of block 4. Four homes on each separate lot meet the numerical test alone. Verify allowable uses, dimensions, demolition and parking before redesign.",
+    "url": "https://webapp9.sanantonio.gov/FileNetArchive/%7B880CBF59-7859-408D-9117-97A3C25BC828%7D/%7B880CBF59-7859-408D-9117-97A3C25BC828%7D.pdf#page=4",
+    "extra": "https://www.sa.gov/files/assets/main/v/1/transportation/documents/transit-oriented-development/top-framework-appendix.pdf#page=21"
   },
   "4904 El Cajon Blvd": {
     "status": "conflict",

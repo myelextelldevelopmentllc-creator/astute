@@ -1,0 +1,40 @@
+.cutaway {font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cut-head,.cut-controls,.cut-title,.cut-key,.cut-info dl>div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.cut-head {margin-bottom:17px;color:#764027;font-size:13px}
+.cut-controls label,.cut-home label {font-weight:600;color:var(--ink);display:flex;align-items:center;gap:7px}
+.cutaway select,.cutaway button {font-size:13px;padding:8px 12px;min-height:38px}
+.cut-pair {display:flex;align-items:center;gap:1px;background:#e9e1d5;border-radius:8px;padding:3px}
+.cut-pair button {min-height:33px;border:none;border-radius:6px;background:transparent;color:var(--ink);padding:6px 11px}
+.cut-pair button[aria-pressed=true],.cut-home>button {background:var(--ink);color:#fff}
+.cut-pair button:disabled {opacity:.4}
+.cutaway button:focus-visible,.cutaway select:focus-visible,.cut-scroll:focus-visible {outline:2px solid var(--green);outline-offset:1px}
+.cut-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,28%);gap:clamp(18px,2.4vw,36px)}
+.cut-board {border:1px solid #ded4c6;border-radius:12px;display:flex;flex-direction:column;min-width:0;background:radial-gradient(#af998331 .68px,transparent .78px) 0 0/15px 15px,#f7f3ea}
+.cut-title,.cut-key {font-size:12px;padding:12px 16px}
+.cut-title>span,.cut-caption {font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+.cut-scroll {overflow:auto;margin:auto 0;max-height:540px}
+.cut-scroll>div {display:grid;place-items:center}
+.cut-scroll svg.cut-model,.cut-scroll svg.unitDrawing {display:block;width:100%;height:auto;max-height:inherit}
+.cut-choice {cursor:pointer}
+.cut-choice:hover>path:last-child {stroke:#9a3615;fill:#fbbe584a}
+.cut-key {justify-content:center;gap:7px 14px;color:#50433b;background:#fffaf1b3;border-top:1px solid #e4dacb}
+.cut-key span {display:inline-flex;align-items:center;gap:6px}
+.cut-key i {height:11px;width:11px;background:#c1d9cf;border:1px solid #71594444;border-radius:2px}
+.cut-key span:nth-child(2) i {background:#dbc0a1}
+.cut-key em {width:17px;border-top:2px dashed #984021}
+.cut-caption {color:#83563c}
+.cut-info h3 {font-size:clamp(27px,2.4vw,39px);margin:7px 0}
+.cut-info dl {margin:9px 0 18px}
+.cut-info dl>div {padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.cut-info dd {font-weight:600;margin:0;text-align:right}
+.cut-home {padding:15px;background:#f5f0e6;border-radius:10px}
+.cut-home label {display:grid;font-size:13px}
+.cut-home select,.cut-home button {width:100%}
+.cut-info small {display:block;margin-top:15px;line-height:1.52;font-size:12px;color:var(--muted)}
+@media(max-width:850px){
+ .cut-grid {grid-template-columns:minmax(0,1fr)}
+ .cut-title,.cut-key {padding:10px}
+ .cut-scroll {max-height:420px}
+ .cut-controls select,.cut-home select {font-size:16px}
+ .cut-pair button {min-height:36px}
+}
