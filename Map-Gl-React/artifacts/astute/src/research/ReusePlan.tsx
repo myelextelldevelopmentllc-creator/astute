@@ -51,7 +51,7 @@ function Fit({p}:{p:Part}){
  const {w,h,label,use,door:side}=p
  if(use==='flat'||use==='suite')return <Flat p={p}/>
  if(use==='hall')return <>{caption(w/2,h/2,label,1.7)}<path d={'M5 2H'+(w-5)} stroke="#948169" strokeDasharray=".85 1" strokeWidth=".15"/></>
- if(use==='stair')return <>{each(10,i=><path strokeWidth=".1" d={'M.55 '+(1+i*.91)+'h'+(w-1.1)}/>)}<path d={'M'+w/2+' 1v8.2l-1-1m1 1 1-1'} strokeWidth=".18" fill="none"/>{caption(w/2,h-2,'S · '+label)}{h>22&&<Box x={.6} y={11} w={w-1.2} h={3.4} color={sage}/>}</>
+ if(use==='stair')return <>{each(10,i=><path strokeWidth=".1" d={'M.55 '+(1+i*.91)+'h'+(w-1.1)}/>)}<path d={'M'+w/2+' 1v8.2l-1-1m1 1 1-1'} strokeWidth=".18" fill="none"/>{caption(w/2,h>22?h-5:h-2,'S · '+label)}{h>22&&glass(w/2,0,w-2)}</>
  if(use==='retail'||use==='salon')return <>
  <rect width={w} height="12" strokeWidth=".22" fill="#e6eae3"/><g transform="translate(6.2 8.2) rotate(180)">{wet(0,0)}</g>{caption(15,5,'Service')}{door(15,12)}
  {each(3,i=><g transform={xy(0,15+8*i)}>{each(2,j=>use==='salon'?<><Box x={j?w-2.3:.3} y={0} w={2} h={5}/><Box x={j?w-7:4} y={1} w={2.6} h={2.6} color={sage} r={.62}/></>:<Box x={j?w-5:1} y={0} w={4} h={6}/>)}</g>)}
@@ -79,10 +79,12 @@ function Zone({p}:{p:Part}){
 }
 function Access({p}:{p:Part}){
  const {x,y,w,h,use,door:side}=p, vehicle=['lift','booth','lane'].includes(use)
- const pos=use==='flat'?h*.61:h/2
+ const pos=use==='flat'?h*.61:use==='stair'?h-2:h/2
+ const center=p.entryX??w/2
  return <g transform={xy(x,y)}>
  {vehicle?<path strokeWidth=".6" d={use==='booth'?'M0 10v14':'M'+(w/2-6)+' '+h+'h12'+(use==='lane'?'M4 0h12':'')} stroke={wax}/>:
- side==='S'?door(w/2,h):side==='N'?door(w/2,0,180):side==='W'?door(0,pos,90):side==='E'?door(w,pos,-90):null}
+ side==='S'?door(center,h):side==='N'?door(center,0,180):side==='W'?door(0,pos,90):side==='E'?door(w,pos,-90):null}
+ {p.exit&&door(side==='E'?0:w,pos,side==='E'?90:-90)}
  {use==='lounge'&&p.label==='Reception'&&side==='N'&&door(w/2,h)}
  {use==='lounge'&&p.label==='Shared lounge'&&door(w,h/2,-90)}
  </g>

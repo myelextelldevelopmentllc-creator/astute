@@ -1,9 +1,10 @@
 import {Underwrite} from './Underwrite'
 import {CompanyReview,NoteReview} from './SpecialReview'
-import {RenovationLink} from './Renovations'
+import {studies} from './reuse'
+import './renovations.css'
 import {useState,useEffect} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
-import {Download} from 'lucide-react'
+import {Download,ArrowUpRight} from 'lucide-react'
 import {scans,twentyRows,original} from './leads'
 import {companies,notes,credit,operating} from './special'
 import {pct,usd} from './markets'
@@ -23,6 +24,11 @@ export function Categories({active}:{active:string}){
 function Metrics({pairs}:{pairs:[string,string][]}){return <div className="truthGrid">{pairs.map(([k,v])=><div key={k}>{k}<b>{v}</b></div>)}</div>}
 function Source({url,extra}:{url:string;extra?:string}){
  return <div className="links"><a className="source" href={url} target="_blank" rel="noreferrer">Offering ↗</a>{extra&&<a className="source" href={extra} target="_blank" rel="noreferrer">Cross-check ↗</a>}<small>Availability and figures unconfirmed</small></div>
+}
+function RenovationLink({name}:{name:string}){
+ const study=studies.find(t=>t.name===name)
+ if(!study)return null
+ return <Link to={'/development/renovations?building='+study.id} className="renLink"><img src={import.meta.env.BASE_URL+'design/reuse-'+study.ref+'.webp'} alt="" loading="lazy"/><span><small>Illustrative renovation · on hold</small><b>Rendering & floor plans</b></span><ArrowUpRight size={19}/></Link>
 }
 function Property({item}:{item:typeof scans[number]}){
  const {x,a,base,stress,breakEven,unlevered}=item

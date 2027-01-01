@@ -36,6 +36,21 @@ assert.deepEqual(parts(0,'flat').map(p=>p.n).sort(),[2,2,2,2,3,3,3,4])
 assert.equal(parts(1,'flat').length,6)
 assert.equal(studies[2].total,30800)
 assert.equal(parts(2,'suite').length,38)
+for(const i of [0,1]){
+ for(const floor of studies[i].levels){
+  for(const stair of floor.parts.filter(p=>p.use==='stair')){
+   assert.equal(stair.door,floor===studies[i].levels[0]?'S':'')
+  }
+ }
+}
+for(const floor of studies[2].levels){
+ const hall=floor.parts.find(p=>p.use==='hall')
+ for(const p of floor.parts.filter(p=>p.use==='suite')){
+  assert.ok(p.x+p.entryX-1.5>hall.x && p.x+p.entryX+1.5<hall.x+hall.w)
+  assert.equal(p.door,p.y?'N':'S')
+ }
+ assert.equal(floor.parts.filter(p=>p.exit).length,floor.title.endsWith('1')?2:0)
+}
 assert.equal(studies[3].total,4824)
 assert.equal(studies[4].total,4600)
 assert.equal(studies[5].total,6000)

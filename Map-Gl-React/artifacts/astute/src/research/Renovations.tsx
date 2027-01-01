@@ -1,18 +1,12 @@
 import {useRef,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
-import {ArrowUpRight,Download,Expand,Printer,X} from 'lucide-react'
+import {Download,Expand,Printer,X} from 'lucide-react'
 import {studies,type ReuseStudy} from './reuse'
 import {ReusePlan} from './ReusePlan'
-import './renovations.css'
 
 const url=(i:number)=>import.meta.env.BASE_URL+'design/reuse-'+i+'.webp'
 const path=(id:string)=>'/development/renovations?building='+id
 const area=(v:number)=>v.toLocaleString('en-US')+' sf'
-export function RenovationLink({name}:{name:string}){
- const study=studies.find(t=>t.name===name)
- if(!study)return null
- return <Link to={path(study.id)} className="renLink"><img src={url(study.ref)} alt="" loading="lazy"/><span><small>Illustrative renovation · on hold</small><b>Rendering & floor plans</b></span><ArrowUpRight size={19}/></Link>
-}
 function Project({s}:{s:ReuseStudy}){
  const [level,choose]=useState(0),[inside,show]=useState(false)
  const [zoom,magnify]=useState(false)

@@ -2,31 +2,31 @@ import {leads} from './leads'
 import {companies} from './special'
 
 // Geometry in feet. Areas describe the diagram, never rentable area or approval.
-export type Part={x:number,y:number,w:number,h:number,label:string,use:string,n:number,door:string}
+export type Part={x:number,y:number,w:number,h:number,label:string,use:string,n:number,door:string,exit?:boolean,entryX?:number}
 export type Plate={title:string,parts:Part[],w:number,h:number,area:number}
 const z=(x:number,y:number,w:number,h:number,label:string,use:string,n=0,door='S'):Part=>({x,y,w,h,label,use,n,door})
 const plate=(title:string,parts:Part[]):Plate=>({title,parts,w:Math.max(...parts.map(t=>t.x+t.w)),h:Math.max(...parts.map(t=>t.y+t.h)),area:parts.reduce((s,p)=>s+p.w*p.h,0)})
 function garfield(level:number){
  const top=level===2, tag=['G','1','2'][level]
  return plate(['Garden level','Main floor','Upper floor'][level],[
- z(0,0,35,32,tag+'A','flat',top?3:2,'E'),z(35,0,8,32,'A','stair'),
+ z(0,0,35,32,tag+'A','flat',top?3:2,'E'),z(35,0,8,32,'A','stair',0,level===1?'S':''),
  top?z(43,0,39,32,'Shared lounge','lounge',0,'W'):z(43,0,39,32,tag+'B','flat',3,'W'),
- z(82,0,8,32,'B','stair'), z(90,0,35,32,tag+'C','flat',top?4:2,'W')])
+ z(82,0,8,32,'B','stair',0,level===1?'S':''), z(90,0,35,32,tag+'C','flat',top?4:2,'W')])
 }
 function cooper(level:number){
  const units=level===3, b=level===0
  return plate(['Main · basement','Main · lower','Main · upper','Rear · duplex'][level],units?
  [z(0,0,21,26,'D1','flat',1),z(21,0,21,26,'D2','flat',1)]:[
- z(0,0,22,28,b?'Service':level+'A',b?'utility':'flat',b?0:1,'E'),z(22,0,8,28,'C','stair'),
+ z(0,0,22,28,b?'Service':level+'A',b?'utility':'flat',b?0:1,'E'),z(22,0,8,28,'C','stair',0,level===1?'S':''),
  z(30,0,22,28,b?'Storage':level+'B',b?'utility':'flat',b?0:1,'W')])
 }
 function gaston(i:number){
  const block=i<2?'A':'B',level=1+i%2
  const rooms=Array.from({length:10},(_,j)=>{
   const x=j%5*22,y=j<5?0:42,common=level===1&&j===(block==='A'?7:2)
-  return z(x,y,22,28,common?(block==='A'?'Lounge':'Dining'):block+level+String(j+1).padStart(2,'0'),common?(block==='A'?'lounge':'dining'):'suite',0,y?'N':'S')
+  return {...z(x,y,22,28,common?(block==='A'?'Lounge':'Dining'):block+level+String(j+1).padStart(2,'0'),common?(block==='A'?'lounge':'dining'):'suite',0,y?'N':'S'),entryX:x===0?13.5:x===88?8.5:11}
  })
- return plate('Building '+block+' · '+level,[...rooms,z(0,28,10,14,'L','stair',0,'E'),z(10,28,90,14,level===2?'Shared access gallery':'Common passage','hall',0,''),z(100,28,10,14,'R','stair',0,'W')])
+ return plate('Building '+block+' · '+level,[...rooms,{...z(0,28,10,14,'L','stair',0,'E'),exit:level===1},z(10,28,90,14,level===2?'Shared access gallery':'Common passage','hall',0,''),{...z(100,28,10,14,'R','stair',0,'W'),exit:level===1}])
 }
 const shops=plate('Street level',[z(0,0,24,48,'Barber','salon'),z(24,0,24,48,'Retail','retail'),z(48,0,24,48,'Salon','salon'),z(72,0,24,57,'Showroom','retail')])
 const laundry=plate('Shop floor',[z(0,0,68,50,'Self service','wash'),z(68,0,24,18,'Plant','utility',0,'W'),z(68,18,24,32,'Wash & fold','fold',0,'W')])
