@@ -1,5 +1,7 @@
+import {Tour} from './Tour'
+import {useSearchParams} from 'react-router-dom'
 import {Cutaway} from './Cutaway'
-import {useState,useRef} from 'react'
+import {useState,useRef,useEffect} from 'react'
 import {ArrowRight,ArrowLeft,Download,Expand,Printer,X} from 'lucide-react'
 import {designFor,letter,portals,type Layout} from './design'
 import {type Site,full,keyOf} from './finance'
@@ -155,16 +157,25 @@ function SiteStudy({d}:{d:Layout}){
 
 export default function Studio({site,changed,apply,rent}:{site:Site;changed:boolean;apply:(n:number)=>void;rent:number}){
  const d=designFor(site),{homes,id,spec,counts}=d, m=research[site.market]
- const [view,show]=useState(2),[at,choose]=useState(0),[values,set]=useState<Record<string,string>>({})
+ const [query]=useSearchParams()
+ const tour=query.get('tour'),start=homes.findIndex(h=>h.code===(tour==='building'?query.get('unit'):tour))
+ const [view,show]=useState(tour?9:2),[at,choose]=useState(start>=0?start:Math.max(0,homes.findIndex(h=>h.front&&!h.block))),[values,set]=useState<Record<string,string>>({})
  const home=homes[at],zoom=useRef<HTMLDialogElement>(null),root=useRef<HTMLElement>(null)
+ useEffect(()=>{
+  if(!tour)return
+  const frame=requestAnimationFrame(()=>root.current?.querySelector('.studioTabs')?.scrollIntoView({block:'start'}))
+  return ()=>cancelAnimationFrame(frame)
+ },[tour])
  const reveal=()=>requestAnimationFrame(()=>{
   const tabs=root.current?.querySelector('.studioTabs')
   if(tabs&&tabs.getBoundingClientRect().top<0)tabs.scrollIntoView({block:'start'})
  })
  const [applied,flag]=useState(false)
- const options=['Elevations','Furnished plans','Site & zoning','Finishes','Rent check','Building levels','Floor plans','Street context','Cutaway']
+ const options=['Elevations','Furnished plans','Site & zoning','Finishes','Rent check','Building levels','Floor plans','Street context','Cutaway','3D tour']
  const [projected,project]=useState(true)
- const [block,setBlock]=useState(0),[level,setLevel]=useState(1),[front,face]=useState(true)
+ const [block,setBlock]=useState(home.block),[level,setLevel]=useState(start>=0?home.level:1),[front,face]=useState(start<0||home.front)
+ const [inside,enter]=useState(start>=0&&tour!=='building'),[dark,night]=useState(query.get('light')==='night')
+ function selectHome(h:Home){choose(homes.indexOf(h));setBlock(h.block);setLevel(h.level);face(h.front)}
  const floor=story(d,level,block)
  const g=geometry(home)
  function changeFloor(b:number,l:number){
@@ -172,7 +183,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
   const k=homes.findIndex(h=>h.block===b&&h.level===l)
   if(k>=0)choose(k)
  }
- function goHome(h:Home){choose(homes.indexOf(h));setBlock(h.block);setLevel(h.level);face(h.front);show(1);zoom.current?.close();reveal()}
+ function goHome(h:Home){selectHome(h);enter(true);show(1);zoom.current?.close();reveal()}
  function changeView(i:number){
   if(view===1){setBlock(home.block);setLevel(home.level);face(home.front)}
   show(i);reveal()
@@ -196,13 +207,14 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
   return [h.code,letter(h.block),h.level,letter(h.kind),h.beds,h.baths,h.sf,+h.width.toFixed(3),+h.depth.toFixed(3),id===6?'Width excludes 4 ft closet extension. Area is the floor average.':'Concept rectangle. Verify against approved drawings.',id===0?'Street grid approx.':'Assumed',id===6?'Front + rear':compass(id)[h.front?2:0],(id===6?'Front 3.5 / 6 and rear 3.5':openings(h).map(k=>ft(k.w)).join(' / ')+(id===5?' and sides 6 / 4.2':'')),h.deck?+geometry(h).balcony.toFixed(3):0,h.deck,+(geometry(h).balcony*h.deck).toFixed(2),h.deck?'Unverified · engineer review required':id===0?'Ground-floor condition unresolved':'None shown',Array.from({length:h.beds},(_,i)=>bedLabel(h,i)).join(' / '),r.target,r.gross,r.utility,r.limit??'Unverified',spec.source||site.url]
  })])
  return <section ref={root} className="studio" aria-label="Architectural study">
- <div className="studioTabs">{[2,7,0,6,8,1,5,3,4].map(i=><button key={i} aria-pressed={view===i} onClick={()=>changeView(i)}>{options[i]}</button>)}</div>
+ <div className="studioTabs">{[9,2,7,0,6,8,1,5,3,4].map(i=><button key={i} aria-pressed={view===i} onClick={()=>changeView(i)}>{options[i]}</button>)}</div>
  {(id===1||id===13)&&<p className="discrepancy"><strong>Design hold.</strong> {id===1?'The study has ten one-bedroom apartments. If Clinton §96-104 applies, two must have two bedrooms.':'The eight-home study assumes two distinct lots. Review the five-home limit per platted lot before relying on the layout.'}</p>}
  {id===19&&<p className="discrepancy"><strong>Open space needs review.</strong> The <a className="source" target="_blank" rel="noreferrer" href={spec.source}>A1.0 concept ↗</a> lists 2.28 acres required and about 1.27 provided. Resolve this 1.01-acre difference with the city before relying on the 120-home plan.</p>}
  {id===6&&<p className="discrepancy"><a className="source" target="_blank" rel="noreferrer" href={spec.source}>Building A · A2.00 ↗</a> informs the floor study. The second building, furniture, window details and unit areas remain assumptions.</p>}
  {changed&&<p className="discrepancy">The model size or home count has changed. Drawings remain tied to the original {site.units} homes and {num(site.area)} gross sf.</p>}
  {id===0&&<p className="discrepancy"><b>Balcony count unresolved.</b> The applicant described 23 homes with balconies. The plans show 22 on levels 2–12. Confirm the ground-floor condition on the approved sheets.</p>}
  <div className="studioBody">
+ {view===9&&<Tour d={d} home={home} pick={selectHome} inside={inside} enter={enter} dark={dark} night={night} open={goHome} floor={()=>{selectHome(home);changeView(6)}} street={()=>changeView(7)}/>}
  <div hidden={view!==7}>{<StreetContext d={d} block={block} pick={b=>changeFloor(b,level)} context={streets[id]}/>}</div>
  {view===6&&<div className="buildingSheet">
  <div className="planTop"><div><div className="eyebrow">Building {letter(block)}　/　Level {level}</div><h2>{floor.homes.length?floor.homes.length+' '+(floor.homes.length===1?'home':'homes')+(floor.retail?' + retail':''):floor.retail?'Retail & access':level<=d.parking?'Parking podium':'Entry & services'}</h2></div>
@@ -249,7 +261,7 @@ export default function Studio({site,changed,apply,rent}:{site:Site;changed:bool
  <button aria-label="Next apartment" disabled={at===homes.length-1} onClick={()=>goHome(homes[at+1])}><ArrowRight size={16}/></button></div>
  <div className="studyStats"><span><b>{num(home.sf)}</b>Interior sf</span><span><b>{home.beds}</b>Bedrooms</span><span><b>{home.baths}</b>Baths</span></div>
  <p>Building {letter(home.block)} · Level {home.level} · {id===6?'Front and rear':home.front?'Front':'Rear'} · {compass(id)[home.front?2:0]} {id===0?'approx.':'assumed'}. {id===6?'Area is one quarter of the reported floor total.':id===8?'Unit area from the offering.':'Proposed area.'} Exterior dimensions exclude balconies.</p>
- <div className="links"><button className="primary" onClick={()=>changeView(6)}>Locate on floor</button><button onClick={()=>changeView(0)}>See elevation</button></div>
+ <div className="links"><button className="primary" onClick={()=>changeView(6)}>Locate on floor</button><button onClick={()=>{enter(true);changeView(9)}}>Explore in 3D</button><button onClick={()=>changeView(0)}>See elevation</button></div>
  <div className="calcList">
  {id===6?<><div>Main bay<strong>26.5′ × {ft(home.depth)}</strong></div><div>Rear extension<strong>4′ × {ft(ellWing(home))}</strong></div><div>Bedrooms · approximate<strong>14′ × 12.4′ / 10.6′ × 12.7′</strong></div><div>Windows · front / rear<strong>3.5′ + 6′ / 3.5′</strong></div><div>Entry<strong>Paired stair landing</strong></div></>:<><div>Apartment<strong>{ft(home.width)} × {ft(home.depth)}</strong></div>
  <div>Each bedroom bay<strong>{ft(g.room)} × {ft(g.rh)}</strong></div>

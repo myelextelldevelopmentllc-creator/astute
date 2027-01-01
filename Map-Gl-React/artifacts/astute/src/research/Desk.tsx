@@ -101,10 +101,10 @@ function Register({land=false}:{land?:boolean}){
  {gallery?<div className="designGallery">{rows.map(y=>{
  if('passes' in y)return null
  const x=y.asset,d=designFor(x)
- return <article key={path(x)}><Link state={{from:route+'?'+params.toString()}} to={path(x)}>
+ return <article key={path(x)}><Link state={{from:route+'?'+params.toString()}} to={path(x)+"?tour=building"}>
  <Exterior site={x}/><div className="tileInfo"><small>{market(x)}　·　{x.units} proposed homes</small><span className="riskSub">{review(x).stage} · On hold</span><h3>{x.address}</h3>
  <div className="tileValues"><span>{x.area.toLocaleString('en-US')} gross sf</span><span>{sort==='gap'?'Rent gap '+pct(rentGap(y)):usd(x.price)+' land'}</span></div>
- <div className="tileAction">{d.floors} levels · View plans <ArrowUpRight size={16}/></div></div></Link><Pin asset={x} {...saved}/></article>
+ <div className="tileAction">{d.floors} levels · Explore in 3D <ArrowUpRight size={16}/></div></div></Link><Pin asset={x} {...saved}/></article>
  })}</div>:<> <div className="ledger legend"><span>Property</span><span>{land?'Homes':'Use'}</span><span>{land?'Land snapshot':'Snapshot price'}</span><span>{land?'Est. cost':'Model NOI'}</span><span>Model IRR</span><span>{column}</span></div>
  {rows.map(y=>{const x=y.asset;return <div className="record" key={path(x)}><Link className="ledger" state={{from:route+'?'+params.toString()}} to={detailLink(x)}>
  <span><strong>{x.address} <ArrowUpRight size={14}/></strong><small>{market(x)} · {x.zip}{'quoted' in x?' · '+basis(x):''}{reports[x.address]?' · Cost detail':''}</small><small className="riskSub">On hold · {review(x).stage}</small>{'rentFloor' in y&&sort==='gap'&&<small className="rentTarget">{usd(y.input.rent)} → {y.rentFloor===null?'Outside range':usd(y.rentFloor)} / month</small>}</span>

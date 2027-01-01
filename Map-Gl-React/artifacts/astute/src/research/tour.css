@@ -1,0 +1,61 @@
+.walk{
+ --fg:#342621;--tile:#fffdf8ed;--line2:#58483528;--active:#412331;--contrast:#fffbf4;
+ color:var(--fg);background:radial-gradient(ellipse at 65% 31%,#fbf9f1,#e4ded0 67%,#cfc6b6);
+ padding:clamp(12px,2vw,26px);border-radius:14px;position:relative;isolation:isolate;container-type:inline-size;
+}
+.walk.dusk{--fg:#fff4e5;--tile:#101923eb;--line2:#fff4d62b;--active:#f8cf7e;--contrast:#191723;background:radial-gradient(ellipse at 62% 52%,#33465a,#172230 68%,#0b111c);color-scheme:dark}
+.walk.walkWide{position:fixed;inset:0;z-index:900;overflow:auto;border-radius:0;overscroll-behavior:contain}
+.walkBody{display:grid;grid-template-columns:clamp(262px,26%,320px) minmax(0,1fr);gap:12px;align-items:center}
+.walkScene{grid-area:1/2;position:relative;min-width:0;height:clamp(425px,58svh,680px)}
+.walkWide .walkScene{height:max(475px,calc(100svh - 200px))}
+.walkScene canvas,.walkScene img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
+.walkScene canvas{touch-action:none;filter:drop-shadow(2px 12px 10px #321a0924)}
+.walkScene canvas:active{cursor:grabbing!important}
+.walkScene img{object-fit:contain}
+.walk button,.walk select{color:var(--fg);background:transparent;min-height:38px;border-radius:9px;font-size:13px;border:1px solid transparent;padding:8px 11px;font-weight:600;white-space:nowrap}
+.walk button:hover,.walk select:hover{background:var(--line2);color:var(--fg)}
+.walk :focus-visible{outline:2px solid var(--active);outline-offset:2px}
+.walk .walkMain,.walk button[aria-pressed=true]{background:var(--active);color:var(--contrast)}
+.walk .walkMain{width:100%;border-radius:24px;margin-top:16px;justify-content:space-between;padding:12px 17px}
+.walk .walkMain:hover{opacity:.88}
+.walk .walkNav,.walk .walkFoot,.walkStats,.walkActions,.walkSelectors,.walkSwitch{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.walk .walkNav,.walk .walkFoot{flex-wrap:wrap;position:relative;z-index:1}
+.walkGroup,.walkRail{background:var(--tile);box-shadow:0 4px 16px #2416050b;border:1px solid var(--line2)}
+.walkGroup{display:flex;padding:3px;gap:1px;border-radius:32px}
+.walkGroup button{min-width:38px;border-radius:28px}
+.walkRail{padding:20px;border-radius:17px;min-width:0;margin:14px 0}
+.walkRail small,.walkRail p,.walkRail h3{color:var(--fg)}
+.walkRail small{font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.walkRail h3{font:500 clamp(24px,2.5vw,33px)/1.04 var(--display);margin:7px 0 20px;text-wrap:balance}
+.walkRail p{font-size:14px;line-height:1.5;margin:8px 0}
+.walkSwitch{margin:7px 0 14px}
+.walkRail select,.walkSwitch button{border-color:var(--line2);padding:7px;min-width:0;flex:1}
+.walkRail select option{color:var(--fg);background:var(--tile)}
+.walkSwitch button{max-width:36px}
+.walkStats{font-size:13px;min-height:33px;border-top:1px solid var(--line2)}
+.walkStats span:last-child{text-align:right}
+.walkActions{margin-top:6px}
+.walkRail input{width:100%;color:inherit}
+.walkTag{position:absolute;transform:translate(-50%,-50%);background:var(--tile);color:var(--fg);font-size:11px;font-weight:700;line-height:1;padding:5px 8px;box-shadow:0 1px 6px #0f0d1544;border-radius:20px;pointer-events:none;white-space:nowrap}
+.walkTag.tip{background:var(--active);color:var(--contrast);padding:8px 12px;transform:translate(-50%,-135%);font-size:13px}
+.walkFoot span,.walkNote{font-size:13px;font-weight:500}
+.walkNote{margin-top:15px;padding-top:12px;border-top:1px solid var(--line2);font-size:12px;opacity:.86}
+@container (max-width:720px){
+ .walkBody{display:flex;flex-direction:column;gap:0}
+ .walkScene,.walkWide .walkScene{width:100%;height:clamp(260px,76cqw,425px)}
+ .walkRail{width:100%;margin:8px 0;padding:14px}
+ .walkRail h3{font-size:24px;margin:4px 0 14px}
+ .walkGroup button{padding:6px 8px;min-width:34px;min-height:35px;font-size:12px}
+ .walk .walkFoot,.walk .walkNav{justify-content:center}
+ .walk .walkFoot{margin-top:6px}
+ .walk{display:flex}
+ .walkBody{display:contents}
+ .walkScene{order:1}
+ .walk .walkFoot{order:2}
+ .walkRail{order:3}
+ .walkNote{order:4;margin-top:4px}
+ .walkTag{font-size:9px}
+}
+@media(max-width:960px){.walk{display:flex;flex-direction:column}}
+@media(max-width:540px){.studioBody:has(.walk){padding:5px}.walk{padding:9px}.walk .walkNav{gap:4px}.walkGroup button{padding:5px 6px;min-width:31px;font-size:11px}.walkGroup{padding:2px}.walkFoot span{font-size:12px}.walkRail select{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.walkRail,.walk button,.walkGroup{transition:color .25s,background-color .32s}}

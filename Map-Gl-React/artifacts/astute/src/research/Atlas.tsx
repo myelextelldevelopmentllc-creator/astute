@@ -85,7 +85,7 @@ export function Markets({home=false}:{home?:boolean}){
  </section>
 }
 const features=[
- {title:'Street studies',detail:'20 development concepts',images:designs.map(d=>({title:d.site.address,info:cities[d.site.market]+' · '+d.floors+' levels · '+d.site.units+' proposed homes',url:path(d.site),img:'entry-'+d.id,alt:d.spec.finish}))},
+ {title:'Street studies',detail:'20 development concepts',images:designs.map(d=>({title:d.site.address,info:cities[d.site.market]+' · '+d.floors+' levels · '+d.site.units+' proposed homes',url:path(d.site)+'?tour=building',img:'entry-'+d.id,alt:d.spec.finish}))},
  {title:'Renovations',detail:'7 building studies',images:renovations.map(d=>({title:d.name,info:d.market+' · '+d.levels.length+' plan sheets',url:'/development/renovations?building='+d.id,img:'reuse-'+d.ref,alt:'Renovation concept for '+d.name}))}
 ]
 function Showcase(){
@@ -99,7 +99,7 @@ function Showcase(){
  <Link className="showImage" to={at.url} aria-live="polite">
  <img key={at.img} src={import.meta.env.BASE_URL+'design/'+at.img+'.webp'} alt={at.alt}/>
  <span className="showTag">Illustrative concept · On hold</span>
- <div><span><strong>{at.title}</strong><small>{at.info}</small></span><b>View plans <ArrowUpRight size={17}/></b></div></Link>
+ <div><span><strong>{at.title}</strong><small>{at.info}</small></span><b>{category?"View plans":"Explore in 3D"} <ArrowUpRight size={17}/></b></div></Link>
  </div>
 }
 export function Home(){
