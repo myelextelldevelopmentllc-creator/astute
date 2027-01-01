@@ -39,16 +39,16 @@
 .walkTag{position:absolute;transform:translate(-50%,-50%);background:var(--tile);color:var(--fg);font-size:11px;font-weight:700;line-height:1;padding:5px 8px;box-shadow:0 1px 6px #0f0d1544;border-radius:20px;pointer-events:none;white-space:nowrap}
 .walkTag.tip{background:var(--active);color:var(--contrast);padding:8px 12px;transform:translate(-50%,-135%);font-size:13px}
 .walkFoot span,.walkNote{font-size:13px;font-weight:500}
+.walkSource{color:inherit;text-decoration:underline;white-space:nowrap}
+.walkNote>div{margin-bottom:5px;font-size:13px}
 .walkNote{margin-top:15px;padding-top:12px;border-top:1px solid var(--line2);font-size:12px;opacity:.86}
 @container (max-width:720px){
- .walkBody{display:flex;flex-direction:column;gap:0}
  .walkScene,.walkWide .walkScene{width:100%;height:clamp(260px,76cqw,425px)}
  .walkRail{width:100%;margin:8px 0;padding:14px}
  .walkRail h3{font-size:24px;margin:4px 0 14px}
  .walkGroup button{padding:6px 8px;min-width:34px;min-height:35px;font-size:12px}
  .walk .walkFoot,.walk .walkNav{justify-content:center}
  .walk .walkFoot{margin-top:6px}
- .walk{display:flex}
  .walkBody{display:contents}
  .walkScene{order:1}
  .walk .walkFoot{order:2}

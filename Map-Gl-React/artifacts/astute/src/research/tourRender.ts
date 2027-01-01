@@ -8,6 +8,7 @@ type Surface={item:Solid;nx:number;ny:number;nz:number;day:number;night:number;g
 type Tri={a:number;b:number;c:number;s:number}
 export type View={yaw:number;pitch:number;zoom:number;focus?:Point;panX?:number;panY?:number}
 type Scene=ReturnType<typeof mesh>
+const clamp01=(n:number)=>Math.min(1,Math.max(0,n))
 const hex=(s:string)=>parseInt(s.slice(1),16)
 const dot=(a:Point,b:Point)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
 function mesh(boxes:Solid[]){
@@ -104,7 +105,7 @@ export class Model{
  private output?:Uint8ClampedArray
  constructor(solids:Solid[]){
   this.scene=mesh(solids)
-  this.lamps=solids.filter(s=>s.role==='light').map(s=>[s.x+s.w*.5,s.y+s.d*.5,s.z+1])
+  this.lamps=solids.filter(s=>['light','dining','tub'].includes(s.role||'')).map(s=>[s.x+s.w*.5,s.y+s.d*.5,s.role==='light'?s.z+1:5.6])
   const size=solids.length>600?1280:896
   this.sun=project(this.scene,size,size,light)
   this.depthMap=new Float32Array(size*size)
@@ -147,7 +148,8 @@ export class Model{
    const direct=luma*.29*(1-night*.9)
    const chan=(shift:number)=>((day>>shift)&255)*(1-night)+((alt>>shift)&255)*night
    const r=chan(16),g=chan(8),b=chan(0)
-   return {r,g,b,ambient,direct,emit,on,bias:Math.min(7,.85/Math.max(.09,luma))}
+   const glass=f.item.role==='window'||f.item.role==='side-glass'||f.item.role==='slider'
+   return {r,g,b,ambient,direct,emit,on,glass,bias:Math.min(7,.85/Math.max(.09,luma))}
   })
   const radius=Math.max(2,Math.min(15,Math.round(l.scale*.65))),outer=radius*2
   for(let y=0,i=0;y<h;y++){
@@ -188,6 +190,16 @@ export class Model{
      }
      const glow=night*shade*(.13+Math.min(1.02,warm))
      r+=glow*(f.r*.84+22);g+=glow*(f.g*.55+12);b+=glow*(f.b*.26+3)
+    }
+    if(f.glass&&!quick){
+     // Broad sky reflection and a warm edge falloff under evening light.
+     const o=scene.faces[k].item
+     const px=(x-l.ox)/l.scale,py=(y-l.oy)/l.scale
+     const low=clamp01((l.down[2]*py+l.near[2]*z/l.scale-o.z)/o.h)
+     const band=clamp01((px*.11+low*.23+19)%1)
+     const sky=(.4+low*.6)*((1-night)*(.15+(band>.72?.15:0))+night*.03)
+     const warm=night*f.emit*(.5-Math.abs(low-.62))*85
+     r+=(202-r)*sky+warm;g+=(221-g)*sky+warm*.78;b+=(233-b)*sky+warm*.49
     }
     if(f.on){
      const edge=colors[ids[i-1]]?.on&&colors[ids[i+1]]?.on&&colors[ids[i+w]]?.on&&colors[ids[i-w]]?.on

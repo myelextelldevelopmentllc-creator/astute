@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
 import {ArrowRight,ChevronLeft,ChevronRight,Copy,Maximize2,Minimize2,Minus,Moon,Plus,RotateCcw,Sun,Tags} from 'lucide-react'
+import {review} from './review'
 import {letter,type Layout,type Home} from './design'
 import {ft,geometry} from './drawing'
 import {exterior} from './tourExterior'
@@ -13,12 +14,13 @@ type Props={
 }
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const start=(inside:boolean,rear=false):View=>({yaw:inside?-.14:rear?Math.PI+.34:.34,pitch:inside?1.15:.32,zoom:.91})
-const names:Record<string,string>={bed:'Bedroom',sofa:'Living',bath:'Bath',cooktop:'Kitchen',balcony:'Balcony'}
+const names:Record<string,string>={bed:'Bedroom',sofa:'Living',wc:'Bath',dining:'Dining',cooktop:'Kitchen',balcony:'Balcony'}
 type Tag={label:string;x:number;y:number}
 const ease=(t:number)=>t*t*(3-2*t)
 
 export function Tour({d,home,pick,open,floor,street,inside,enter,dark,night}:Props){
  const {homes,spec}=d
+ const record=review(d.site)
  const group=homes.filter(h=>h.block===home.block),row=group.filter(h=>h.level===home.level)
  const levels=[...new Set(group.map(h=>h.level))]
  const [photo,see]=useState(false),[labels,label]=useState(false),[wide,expand]=useState(false)
@@ -36,8 +38,8 @@ export function Tour({d,home,pick,open,floor,street,inside,enter,dark,night}:Pro
  const refresh=useRef<(quick?:boolean)=>void>(()=>{})
  const lit=Number(dark)
  const selected=hint&&group.find(h=>h.code===hint.label)
- const info=selected||home
- const change=(h:Home)=>{setHint(undefined);see(false);pick(h);enter(true)}
+ const info=home
+ const change=(h:Home)=>{setTags([]);setHint(undefined);see(false);pick(h);enter(true)}
  const step=(n:number)=>change(row[(row.indexOf(home)+n+row.length)%row.length])
  const choose=(h:Home)=>{pick(h);see(false);setHint(undefined);if(!inside)reset(start(false,!h.front))}
  useEffect(()=>{
@@ -83,7 +85,7 @@ export function Tour({d,home,pick,open,floor,street,inside,enter,dark,night}:Pro
   }
   refresh.current=draw
   const center=outer.center()
-  const flying=inside&&!prev.inside&&prev.outer===outer&&center
+  const flying=inside&&!prev.inside&&prev.outer===outer&&(d.id===6||home.front===(Math.cos(before.yaw)>0))&&center
   const duration=flying?870:prev.dark!==dark?420:0
   if(duration&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    let first=-1
@@ -213,6 +215,8 @@ export function Tour({d,home,pick,open,floor,street,inside,enter,dark,night}:Pro
  <button aria-label="Zoom in" onClick={()=>zoom(1.25)}><Plus size={16}/></button>
  <button aria-label="Reset camera" title="Reset camera" onClick={()=>reset(start(inside,!home.front))}><RotateCcw size={16}/></button>
  </div></div>}
- <div className="walkNote">Concept only. Zoning, dimensions, openings and balcony supports require review. Lighting and finishes are illustrative.</div>
+ <div className="walkNote">
+ <div><b>{record.stage} · </b>{record.note?.finding||d.spec.review} {record.note&&<a className="walkSource" target="_blank" rel="noreferrer" href={record.note.url}>Source ↗</a>}</div>
+ Concept only. Zoning, dimensions, openings and balcony supports require review. Lighting and finishes are illustrative.</div>
  </section>
 }
