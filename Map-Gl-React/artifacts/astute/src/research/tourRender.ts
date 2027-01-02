@@ -1,3 +1,4 @@
+import {material,grain} from './surfaces'
 import type {Solid} from './tourTypes'
 
 // Parallel projection in model feet. The same depth test draws both the
@@ -18,6 +19,31 @@ function mesh(boxes:Solid[]){
   const day=hex(color)
   function face(nx:number,ny:number,nz:number){
    return faces.push({item,nx,ny,nz,day,night:night?hex(night):day,glow:glow||0})-1
+  }
+  if(['cushion','duvet','pillow','bed','chair','linen'].includes(item.role||'')){
+   // Rounded upholstery with a raised crown, parameterized inside the plan box.
+   const r=Math.min(w*.22,d*.22,h*.48,.24),n=16
+   const profile=[[.88,0],[.99,.36],[1,.68],[.9,.91],[.56,1]]
+   let prior=0
+   for(const [rad,t] of profile){
+    const base=points.length
+    for(let i=0;i<n;i++){
+     const q=i>>2,a=(q+(i%4)/3)*Math.PI/2
+     points.push([x+(q===0||q===3?w-r:r)+r*rad*Math.cos(a),y+(q<2?d-r:r)+r*rad*Math.sin(a),z+t*h])
+    }
+    if(t>0)for(let i=0;i<n;i++){
+     const j=(i+1)%n,a=prior+i,b=prior+j,c=base+j,d1=base+i
+     const A=points[a],B=points[b],C=points[c]
+     const u=B[0]-A[0],v=B[1]-A[1],rise=C[2]-A[2]
+     const nx=v*rise,ny=-u*rise,nz=u*(C[1]-A[1])-v*(C[0]-A[0]),len=Math.hypot(nx,ny,nz)||1
+     const s=face(nx/len,ny/len,nz/len)
+     tris.push({a,b,c,s},{a,b:c,c:d1,s})
+    }
+    prior=base
+   }
+   const s=face(0,0,1)
+   for(let i=1;i<n-1;i++)tris.push({a:prior,b:prior+i,c:prior+i+1,s})
+   continue
   }
   const base=points.length, round=item.shape==='round',n=round?12:4
   for(let i=0;i<n;i++){
@@ -94,6 +120,7 @@ function shadowAxis(axis:Point,camera:Lens,sun:Lens,offset:number){
 const light={yaw:-.69,pitch:.96,zoom:.99}
 export class Model{
  private lamps:Point[]
+ private edge:number
  private scene:Scene
  private sun:Lens
  private depthMap:Float32Array
@@ -105,6 +132,7 @@ export class Model{
  private output?:Uint8ClampedArray
  constructor(solids:Solid[]){
   this.scene=mesh(solids)
+  this.edge=solids.find(s=>s.role==='window')?.y??0
   this.lamps=solids.filter(s=>['light','dining','tub'].includes(s.role||'')).map(s=>[s.x+s.w*.5,s.y+s.d*.5,s.role==='light'?s.z+1:5.6])
   const size=solids.length>600?1280:896
   this.sun=project(this.scene,size,size,light)
@@ -148,8 +176,9 @@ export class Model{
    const direct=luma*.29*(1-night*.9)
    const chan=(shift:number)=>((day>>shift)&255)*(1-night)+((alt>>shift)&255)*night
    const r=chan(16),g=chan(8),b=chan(0)
-   const glass=f.item.role==='window'||f.item.role==='side-glass'||f.item.role==='slider'
-   return {r,g,b,ambient,direct,emit,on,glass,bias:Math.min(7,.85/Math.max(.09,luma))}
+   const glass=f.item.role==='window'||f.item.role==='side-glass'||f.item.role==='slider'||(!!glow&&(f.item.role==='shop'||f.item.role==='entry'))
+   const tex=quick?undefined:material(f.item,l.scale)
+   return {r,g,b,ambient,direct,emit,on,glass,tex,bias:Math.min(7,.85/Math.max(.09,luma))}
   })
   const radius=Math.max(2,Math.min(15,Math.round(l.scale*.65))),outer=radius*2
   for(let y=0,i=0;y<h;y++){
@@ -167,7 +196,7 @@ export class Model{
     let shade=1
     if(!quick&&x>outer&&x<w-outer&&y>outer&&y<h-outer){
      for(let p=1;p<=outer;p=p===1?radius:p*2){
-      const weight=p===1?.035:p===radius?.034:.014
+      const weight=p===1?.052:p===radius?.061:.032
       const xy=p*w
       // Concave edges have closer neighbours on more than one side.
       const dl=depth[i-p]-z,dr=depth[i+p]-z,du=depth[i-xy]-z,dd=depth[i+xy]-z
@@ -178,6 +207,17 @@ export class Model{
       if(dd>threshold&&du>-threshold)shade-=weight
       if(p===1&&(dl>2||dr>2||du>2||dd>2))shade-=.065
      }
+    }
+    const face=scene.faces[k],o=face.item
+    const px=(x+.5-l.ox)/l.scale,py=(y+.5-l.oy)/l.scale,pz=z/l.scale
+    const wx=px*l.right[0]+py*l.down[0]+pz*l.near[0]
+    const wy=px*l.right[1]+py*l.down[1]+pz*l.near[1]
+    const wz=py*l.down[2]+pz*l.near[2]
+    if(f.tex)shade*=grain(f.tex,Math.abs(face.nx)>.7?wy:wx,face.nz>.7?wy:wz)
+    if(!quick&&face.nz>.95&&o.role==='finish'){
+     // Floorboards receive more daylight near exposed glazing.
+     const falloff=Math.min(1,Math.abs(wy-this.edge)/18)
+     shade*=1+(.15-.26*falloff)*(1-night)
     }
     const exposure=(f.ambient+f.direct*sunlit)*shade
     let r=f.r*exposure+night*(4+f.emit*5),g=f.g*exposure+night*10,b=f.b*exposure+night*26*(1-f.emit)
@@ -192,14 +232,29 @@ export class Model{
      r+=glow*(f.r*.84+22);g+=glow*(f.g*.55+12);b+=glow*(f.b*.26+3)
     }
     if(f.glass&&!quick){
-     // Broad sky reflection and a warm edge falloff under evening light.
-     const o=scene.faces[k].item
-     const px=(x-l.ox)/l.scale,py=(y-l.oy)/l.scale
-     const low=clamp01((l.down[2]*py+l.near[2]*z/l.scale-o.z)/o.h)
-     const band=clamp01((px*.11+low*.23+19)%1)
-     const sky=(.4+low*.6)*((1-night)*(.15+(band>.72?.15:0))+night*.03)
-     const warm=night*f.emit*(.5-Math.abs(low-.62))*85
-     r+=(202-r)*sky+warm;g+=(221-g)*sky+warm*.78;b+=(233-b)*sky+warm*.49
+     const low=clamp01((wz-o.z)/o.h)
+     const along=o.w>o.d?wx-o.x:wy-o.y
+     const width=Math.max(o.w,o.d)
+     const u=clamp01(along/width)
+     const edge=Math.min(u,1-u)
+     const variant=(o.x*2.425+o.z*1.17)%1
+     const slit=clamp01((edge-.04-.135*variant)*14)
+     const pleat=Math.cos(along*15)*.12
+     const sky=clamp01(.05+.27*low+.12*Math.cos(px*.24+low*.9)+.15*variant)
+     const tint=(1-night)*sky
+     const glow=(.42+f.emit*.86)*(.57+.43*Math.sin(low*Math.PI))
+     const curtain=(1-slit)*(.56+pleat)
+     const shadeLine=(low>.58+variant*.37?.76:1)*(.83+.27*variant)
+     r=(r*(.49+curtain)+146*tint+night*38*glow)*shadeLine
+     g=(g*(.55+curtain)+167*tint+night*23*glow)*shadeLine
+     b=(b*(.61+curtain)+178*tint+night*12*glow)*shadeLine
+     const lamp=clamp01(1-((u-.34-.36*variant)**2*23+(low-.55)**2*18))
+     const spill=night*(lamp*glow+.24*slit)
+     r+=spill*113;g+=spill*75;b+=spill*30
+    }
+    if(!quick&&o.role==='plant'&&o.w>.5){
+     const fleck=.88+.24*Math.sin(wx*31+wy*13)*Math.cos(wz*37+wy*27)
+     r*=fleck;g*=fleck;b*=fleck
     }
     if(f.on){
      const edge=colors[ids[i-1]]?.on&&colors[ids[i+1]]?.on&&colors[ids[i+w]]?.on&&colors[ids[i-w]]?.on
@@ -209,6 +264,32 @@ export class Model{
     data[target]=r;data[target+1]=g;data[target+2]=b;data[target+3]=255
    }
   }
+  if(!quick&&night>.01)bloom(data,w,h,night)
   return data
+ }
+}
+
+// Diffuse the brightest warm highlights in a reduced buffer without changing
+// the identification buffer, the silhouettes or the geometry underneath.
+function bloom(data:Uint8ClampedArray,w:number,h:number,amount:number){
+ const cols=Math.ceil(w/5),rows=Math.ceil(h/5)
+ let src=new Float32Array(cols*rows),dst=new Float32Array(cols*rows)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const p=(y*w+x)*4
+  if(data[p+3]&&data[p]>168)src[(y/5|0)*cols+(x/5|0)]+=Math.max(0,data[p]+data[p+1]-311)/25
+ }
+ for(let pass=0;pass<5;pass++){
+  for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++){
+   const i=y*cols+x
+   dst[i]=(src[i]*4+src[i-1]+src[i+1]+src[i-cols]+src[i+cols]+.5*(src[i-cols-1]+src[i-cols+1]+src[i+cols-1]+src[i+cols+1]))*.1
+  }
+  const swap=src;src=dst;dst=swap
+ }
+ for(let y=0;y<h-5;y++)for(let x=0;x<w-5;x++){
+  const p=(y*w+x)*4
+  if(!data[p+3])continue
+  const i=(y/5|0)*cols+(x/5|0),a=x%5/5,b=y%5/5
+  const light=amount*.52*((1-b)*(src[i]*(1-a)+src[i+1]*a)+b*(src[i+cols]*(1-a)+src[i+cols+1]*a))
+  data[p]+=light;data[p+1]+=light*.58;data[p+2]+=light*.21
  }
 }

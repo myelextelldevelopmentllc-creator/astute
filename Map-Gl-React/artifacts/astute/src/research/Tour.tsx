@@ -7,6 +7,25 @@ import {exterior} from './tourExterior'
 import {interior} from './tourInterior'
 import {Model,type View} from './tourRender'
 import './tour.css'
+import {installScans} from './surfaces'
+let scans:Promise<void>|undefined
+function textures(){
+ return scans??=new Promise<void>(resolve=>{
+  const img=new Image()
+  img.onload=()=>{
+   const surface=document.createElement('canvas')
+   surface.width=img.naturalWidth;surface.height=img.naturalHeight
+   const ctx=surface.getContext('2d')
+   if(ctx){
+    ctx.drawImage(img,0,0)
+    installScans(ctx.getImageData(0,0,surface.width,surface.height).data,surface.width)
+   }
+   resolve()
+  }
+  img.onerror=()=>{scans=undefined;resolve()}
+  img.src=new URL('./surfaces.webp',import.meta.url).href
+ })
+}
 
 type Props={
  d:Layout; home:Home; pick:(h:Home)=>void; open:(h:Home)=>void; floor:()=>void;street:()=>void
@@ -37,6 +56,11 @@ export function Tour({d,home,pick,open,floor,street,inside,enter,dark,night}:Pro
  const drag=useRef<{id:number;x:number;y:number;moved:boolean;from:View} | null>(null)
  const refresh=useRef<(quick?:boolean)=>void>(()=>{})
  const lit=Number(dark)
+ useEffect(()=>{
+  let live=true
+  textures().then(()=>{if(live&&!drag.current)refresh.current()})
+  return ()=>{live=false}
+ },[])
  const selected=hint&&group.find(h=>h.code===hint.label)
  const info=home
  const change=(h:Home)=>{setTags([]);setHint(undefined);see(false);pick(h);enter(true)}

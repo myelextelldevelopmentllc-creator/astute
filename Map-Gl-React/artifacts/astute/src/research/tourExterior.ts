@@ -43,9 +43,9 @@ export function exterior(d:Layout,block:number):Solid[]{
     box(cx-1.9,cy-2.9,0,3.8,5.8,.82,'#a8937b',base)
     box(cx-1.72,cy-2.72,.82,3.44,5.44,.08,'#4e463f',base)
     box(cx-.22,cy-.22,.9,.44,.44,8.5,'#766047',plant)
-    for(let k=0;k<8;k++){
-      const r=1.3+(k%3)*.24
-      box(cx+Math.cos(2.4*k)*.91-r,cy+Math.sin(2.4*k)*1.37-r,7+k*.52,r*2,r*2,2.25,
+    for(let k=0;k<55;k++){
+      const r=.55+(k%5)*.116,spread=.52+Math.sin(k*.057)*1.1
+      box(cx+Math.cos(2.4*k)*spread-r,cy+Math.sin(2.4*k)*spread-r,6.5+k*.098,r*2,r*2,r*1.8,
         ['#58694e','#6c7a59','#8a9466','#465e50'][k%4],plant)
     }
     for(let k=0;k<6;k++){
@@ -185,5 +185,7 @@ export function exterior(d:Layout,block:number):Solid[]{
       }
     }
   }
+  const facing=/brick|masonry/i.test(d.spec.finish)?'brick':/siding/.test(d.spec.finish)?'siding':'stucco'
+  for(const s of forms)if((s.role==='shell'||s.role==='bay')&&s.h>4)s.finish=facing
   return forms
 }

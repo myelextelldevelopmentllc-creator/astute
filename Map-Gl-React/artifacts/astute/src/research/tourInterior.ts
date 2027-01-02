@@ -73,7 +73,7 @@ export function interior(h:Home):Solid[]{
   make(0,0,.95,w,d,.77,white,'bed')
   make(0,0,1.72,.17,d,1.36,tone(cloth,-25),'headboard')
   make(1.93,.01,1.72,w-1.93,d-.02,.18,cloth,'duvet')
-  make(1.93,.01,1.90,.46,d-.02,.066,warm)
+  make(1.93,.01,1.90,.46,d-.02,.066,warm,'linen')
   make(w-1.42,.01,1.90,.84,d-.02,.054,tone(cloth,-14))
   const n=size==='twin'?1:2
   for(let j=0;j<n;j++)make(.24,.14+j*d/n,1.72,1.35,d/n-.28,.29,white,'pillow')
@@ -90,13 +90,13 @@ export function interior(h:Home):Solid[]{
   circle(cx,cy,3.16,.56,.89,'#fff6db',1)
   const fabric=style===2?'#c9c6b6':'#ded5c1'
   block(x,y,.10,3,7,.85,tone(fabric,-26),'sofa')
-  block(x+(left?.02:2.46),y,.95,.52,7,1.79,fabric)
-  for(const pos of [y,y+6.62])block(x,pos,.95,3,.38,1.15,fabric)
+  block(x+(left?.02:2.46),y,.95,.52,7,1.79,fabric,'cushion')
+  for(const pos of [y,y+6.62])block(x,pos,.95,3,.38,1.15,fabric,'cushion')
   for(let j=0;j<3;j++){
-   block(x+(left?.52:.04),y+.41+2.08*j,.95,2.4,2.02,.56,warm)
-   block(x+(left?.54:1.95),y+.41+2.08*j,1.51,.5,2.02,1.31,fabric)
+   block(x+(left?.52:.04),y+.41+2.08*j,.95,2.4,2.02,.56,warm,'cushion')
+   block(x+(left?.54:1.95),y+.41+2.08*j,1.51,.5,2.02,1.31,fabric,'cushion')
   }
-  for(const j of [0,1])block(x+(left?1.06:1.19),y+.50+4.75*j,1.51,.74,1.26,.94,j?accent:'#bd855e')
+  for(const j of [0,1])block(x+(left?1.06:1.19),y+.50+4.75*j,1.51,.74,1.26,.94,j?accent:'#bd855e','pillow')
  }
  function consoleAt(x:number,y:number,w:number,d:number){
   block(x,y,.14,w,d,1.10,walnut,'media')
@@ -109,6 +109,9 @@ export function interior(h:Home):Solid[]{
   block(x+.19,y+.37,1.30,1.03,.8,.11,accent)
   block(x+.25,y+.4,1.41,.89,.7,.06,white)
   plant(x+w/2,y+d-.8,1.30,.42)
+  circle(x+w*.51,y+d*.47,1.30,.19,.05,brass)
+  circle(x+w*.51,y+d*.47,1.35,.14,.22,white)
+  circle(x+w*.51,y+d*.47,1.57,.116,.008,'#67432e')
  }
  function bench(x:number,y:number,w:number,d:number){
   block(x+.10,y+.10,.04,w-.20,d-.2,.27,metal)
@@ -283,6 +286,13 @@ export function interior(h:Home):Solid[]{
  circle(tableX,tableY,.03,.50,2.33,walnut)
  block(tableX-1.63,tableY-1.63,2.36,3.26,3.26,.16,stone,'dining',{shape:style===1?'box':'round'})
  plant(tableX,tableY,2.52,.36)
+  for(let j=0;j<chairs;j++){
+   const x=tableX+[1,-1,0,0][j],y=tableY+[0,0,1,-1][j]
+   circle(x,y,2.52,.49,.014,walnut)
+   circle(x,y,2.54,.42,.056,white)
+   circle(x,y,2.60,.33,.012,porcelain)
+   block(x-.11,y-.26,2.62,.22,.52,.045,accent)
+  }
  bench(run+2.56,D-2.25,runWidth-2.56,1.98)
  fridge(run+.06,D-2.61,2.50,2.34)
  taskLight(run+2.86,D-.37,2.42)
